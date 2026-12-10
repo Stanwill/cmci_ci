@@ -436,7 +436,7 @@ tr.total-row td{background:#FEF9E7;font-weight:800;color:var(--navy)}
         </div>
         <div class="card">
           <h3>🎯 Référentiel des indicateurs &amp; objectifs 2030</h3>
-          <div class="desc">La <b>base nationale</b> est la référence de répartition. L'objectif réellement poursuivi par l'Église d'Abidjan est la <b>somme des objectifs des zones</b> (modifiez-les dans « Objectifs par zone »). Valeurs annuelles saisies dans l'onglet « Saisie des données ».</div>
+          <div class="desc">La <b>base nationale</b> est la référence de répartition. L'objectif réellement poursuivi par l'Église de Côte d'Ivoire est la <b>somme des objectifs des entités</b> (modifiez-les dans « Objectifs par zone »). Valeurs annuelles saisies dans l'onglet « Saisie des données ».</div>
           <div class="table-wrap" style="max-height:600px;overflow-y:auto">
             <table><thead><tr><th>Indicateur</th><th>Unité</th><th>Base nationale (réf.)</th><th id="indColSum">Σ zones (= Abidjan)</th><th id="indColYear">Total 2026</th><th>Avancement</th><th>Statut</th><th>Action</th></tr></thead><tbody id="indBody"></tbody></table>
           </div>
@@ -445,19 +445,23 @@ tr.total-row td{background:#FEF9E7;font-weight:800;color:var(--navy)}
 
       <section class="view" id="view-zonetargets">
         <div class="card" style="margin-bottom:16px">
-          <h3>🎯 Objectifs 2030 par zone — le cumul fait l'Église d'Abidjan</h3>
-          <div class="desc">Chaque zone a son <b>propre objectif</b> pour chaque indicateur. Le tableau de bord national additionne automatiquement toutes les zones : <b>Σ zones = Église d'Abidjan</b> (vue d'ensemble, carte, classement, indicateurs). Les zones saisissent les réalisations dans « Saisie des données » ; l'administrateur ajuste les objectifs ici. Lecture seule pour les non-administrateurs.</div>
+          <h3>🎯 Objectifs 2030 par entité — le cumul fait l'Église de Côte d'Ivoire</h3>
+          <div class="desc">Chaque zone a son <b>propre objectif</b> pour chaque indicateur. Le tableau de bord national additionne automatiquement toutes les entités : <b>Σ entités = Église de Côte d'Ivoire</b> (vue d'ensemble, carte, classement, indicateurs). Les zones et régions saisissent les réalisations dans « Saisie des données » ; l'administrateur ajuste les objectifs ici. Lecture seule pour les non-administrateurs.</div>
           <div class="toolbar">
             <div class="field" style="margin:0"><label>Zone</label><select id="ztZone" onchange="renderZoneTargets()"></select></div>
-            <button class="btn btn-outline btn-sm" onclick="ztFillEqual()">⚖️ Répartition égale de la base (÷ <span id="ztCount">17</span>)</button>
-            <button class="btn btn-outline btn-sm" onclick="ztCopyToAll()">📋 Copier cette zone vers toutes les zones</button>
-            <button class="btn btn-navy btn-sm" onclick="persist();pushToSupabase();toast('☁️ Objectifs par zone synchronisés.','success')">☁️ Synchroniser</button>
+            <button id="ztFillBtn" class="btn btn-outline btn-sm" onclick="ztFillEqual()">⚖️ Répartition égale de la base (÷ <span id="ztCount">17</span>)</button>
+            <button id="ztCopyBtn" class="btn btn-outline btn-sm" onclick="ztCopyToAll()">📋 Copier cette entité vers toutes</button>
+            <button id="ztSyncBtn" class="btn btn-navy btn-sm" onclick="persist();pushToSupabase();toast('☁️ Objectifs synchronisés.','success')">☁️ Synchroniser</button>
+          </div>
+          <div id="ztLockBar" class="alert alert-warn" style="display:none;margin-top:12px;align-items:center;gap:10px;flex-wrap:wrap">
+            <span>🔒 <span id="ztLockText"></span></span>
+            <button class="btn btn-navy btn-sm" onclick="switchUser()">🔐 Se connecter en administrateur (admin2030)</button>
           </div>
           <div id="ztSummary" style="font-size:13px;margin-top:10px;color:var(--navy)"></div>
         </div>
         <div class="card">
           <div class="table-wrap" style="max-height:620px;overflow-y:auto">
-            <table><thead><tr><th>Indicateur</th><th>Unité</th><th>Objectif zone (éditable)</th><th>Objectif Σ zones (Église d'Abidjan)</th><th id="ztYear">Réel 2026</th><th>Avancement zone</th></tr></thead><tbody id="ztBody"></tbody></table>
+            <table><thead><tr><th>Indicateur</th><th>Unité</th><th>Objectif zone (éditable)</th><th>Σ entités (Église de Côte d'Ivoire)</th><th id="ztYear">Réel 2026</th><th>Avancement zone</th></tr></thead><tbody id="ztBody"></tbody></table>
           </div>
         </div>
       </section>
@@ -831,6 +835,13 @@ function persist(){ try{ state.updatedAt = new Date().toISOString(); localStorag
 function scheduleServerSync(){ clearTimeout(_syncTimer); if(sbConfigured()){ _syncTimer=setTimeout(pushToSupabase, 600); return; } if(!_serverOnline) return; _syncTimer=setTimeout(pushToServer, 600); }
 async function pushToServer(){ try{ const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}); if(r.ok){ _lastServerUpdatedAt=state.updatedAt; updateConnBadge(true);} }catch(e){ updateConnBadge(false);} }
 function updateConnBadge(online){ _serverOnline=online; const b=document.getElementById('connBadge'); if(!b) return; b.textContent = online? '🟢 En ligne — base partagée' : '🟡 Hors ligne — mode local'; b.className='conn-badge '+(online?'on':'off'); }
+let _consecFail=0, _netLastOk=0, _readError='';
+// Hystérésis : une seule erreur ponctuelle ne fait pas basculer le voyant (réseau parfois capricieux).
+// Il faut 2 échecs consécutifs (~40 s de coupure) avant le jaune ; une seule réussite remet le vert immédiatement.
+function setNetStatus(ok){
+  if(ok){ _consecFail=0; _netLastOk=Date.now(); updateConnBadge(true); }
+  else { _consecFail=(_consecFail||0)+1; if(_consecFail>=2) updateConnBadge(false); }
+}
 async function syncFromServer(){
   if(sbConfigured()){ return loadFromSupabase(); }
   try{
@@ -841,13 +852,13 @@ async function syncFromServer(){
         state=s; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
         _lastServerUpdatedAt=s.updatedAt; renderAll();
       }
-      updateConnBadge(true);
+      setNetStatus(true);
     } else {
       // Serveur vide : première connexion -> on y pousse les données locales (amorçage)
       _lastServerUpdatedAt = state.updatedAt || null;
-      updateConnBadge(true); pushToServer();
+      setNetStatus(true); pushToServer();
     }
-  }catch(e){ updateConnBadge(false); }
+  }catch(e){ setNetStatus(false); }
 }
 function currentUser(){ return USERS.find(u=>u.id===state.currentUserId) || USERS[0]; }
 function canEditZone(zoneId){ const u=currentUser(); if(u.role==='admin') return true; if(u.role==='zone') return u.zoneId===zoneId; return false; }
@@ -876,23 +887,35 @@ function sbHeaders(){ return {'apikey':state.supabase.anonKey,'Authorization':'B
 function sbBase(){ return (state.supabase.url||'').replace(/\/rest\/v1\/?$/,'').replace(/\/$/,''); }
 function sbBaseFrom(u){ return (u||'').replace(/\/rest\/v1\/?$/,'').replace(/\/$/,''); }
 async function sbFetch(path, opts){
-  const r=await fetch(sbBase()+'/rest/v1/'+path, {headers:sbHeaders(), ...(opts||{})});
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),8000);
+  let r;
+  try{ r=await fetch(sbBase()+'/rest/v1/'+path, {headers:sbHeaders(), signal:ctrl.signal, ...(opts||{})}); }
+  finally{ clearTimeout(to); }
   if(!r.ok) throw new Error('Supabase '+r.status);
   const t=await r.text(); return t? JSON.parse(t):null;
+}
+// POST vers Supabase avec timeout 10s (utilisé pour les écritures)
+async function sbPost(path, body){
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),10000);
+  try{
+    return await fetch(sbBase()+'/rest/v1/'+path, {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, signal:ctrl.signal, body:JSON.stringify(body)});
+  } finally { clearTimeout(to); }
 }
 async function loadFromSupabase(){
   const ae=document.activeElement;
   if(ae && (ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')) return; // ne pas écraser une saisie en cours
   try{
     const [entries, inds, acts, tls, cms, zt, remoteZones] = await Promise.all([
-      sbFetch('entries?select=*&limit=5000'),
-      sbFetch('indicators?select=*'),
-      sbFetch('activity_log?select=*&order=created_at.desc&limit=60'),
-      sbFetch('timeline?select=*&order=id.asc'),
-      sbFetch('comms?select=*&order=created_at.desc'),
-      sbFetch('zone_targets?select=*').catch(()=>null),
-      sbFetch('zones?select=*').catch(()=>null)
+      sbFetch('entries?select=*&limit=5000').catch(e=>{ _readError='entries — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('indicators?select=*').catch(e=>{ _readError='indicators — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('activity_log?select=*&order=created_at.desc&limit=60').catch(e=>{ _readError='activity_log — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('timeline?select=*&order=id.asc').catch(e=>{ _readError='timeline — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('comms?select=*&order=created_at.desc').catch(e=>{ _readError='comms — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('zone_targets?select=*').catch(e=>{ _readError='zone_targets — '+String(e&&e.message||e).slice(0,120); return null; }),
+      sbFetch('zones?select=*').catch(e=>{ _readError='zones — '+String(e&&e.message||e).slice(0,120); return null; })
     ]);
+    const anyOk = [entries, inds, acts, tls, cms, zt, remoteZones].some(x=>x!==null);
+    if(!anyOk){ _readError=_readError||'timeout'; console.warn('Sync Supabase : '+_consecFail+' échec(s) consécutif(s) — '+_readError); setNetStatus(false); updateSbStatus(); return; } // vraie coupure : on garde TOUTES les données locales
     if(remoteZones && remoteZones.length){
       let _remoteChanged=false;
       remoteZones.forEach(r=>{
@@ -925,42 +948,46 @@ async function loadFromSupabase(){
       if(_remoteChanged) persist();
     }
     if(zt && zt.length){ zt.forEach(r=>{ if(!state.zoneTargets[r.zone_id]) state.zoneTargets[r.zone_id]={}; state.zoneTargets[r.zone_id][r.indicator_id]=Number(r.target_2030); }); }
-    if(!entries || !entries.length){ updateConnBadge(true); updateSbStatus(); pushToSupabase(); return; }
-    const newData={}; ZONES.forEach(z=>{ newData[z.id]={}; INDICATORS.forEach(i=>{ newData[z.id][i.id]={}; }); });
-    entries.forEach(e=>{ if(newData[e.zone_id] && newData[e.zone_id][e.indicator_id]) newData[e.zone_id][e.indicator_id][e.year]=Number(e.value); });
-    state.data=newData;
+    const _pending = !!state._pendingPush; // saisies locales pas encore envoyées : la base distante ne doit PAS les écraser
+    if(!_pending && (!entries || !entries.length)){ setNetStatus(true); updateSbStatus(); await pushToSupabase(); return; }
+    if(entries && entries.length && !_pending){
+      const newData={}; ZONES.forEach(z=>{ newData[z.id]={}; INDICATORS.forEach(i=>{ newData[z.id][i.id]={}; }); });
+      entries.forEach(e=>{ if(newData[e.zone_id] && newData[e.zone_id][e.indicator_id]) newData[e.zone_id][e.indicator_id][e.year]=Number(e.value); });
+      state.data=newData;
+    }
     if(inds && inds.length) inds.forEach(r=>{ if(r.target_2030!=null) state.targets[r.indicator_id]=Number(r.target_2030); });
     if(acts && acts.length) state.activity=acts.map(a=>({user:a.user_name, zone:a.zone_name, text:a.text, date:new Date(a.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}));
     if(tls && tls.length) state.timeline=tls.map(t=>({year:t.year_label, text:t.text}));
     if(cms && cms.length) state.comms=cms.map(c=>({author:c.author, date:c.date_label, text:c.text}));
     try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
-    renderAll(); updateConnBadge(true); updateSbStatus();
-  }catch(e){ updateConnBadge(false); updateSbStatus(); }
+    renderAll(); setNetStatus(true); updateSbStatus();
+    if(_pending) await pushToSupabase(); // re-pousser automatiquement dès que le réseau revient (attendu avant de rendre la main)
+  }catch(e){ setNetStatus(false); updateSbStatus(); }
 }
 async function pushToSupabase(){
   if(!sbConfigured()) return;
   try{
     // 1) Zones d'abord (entries.zone_id référence zones.id)
     const zrows=ZONES.map(z=>({id:z.id, name:z.name, color:z.color, responsable:z.resp||null, contact:z.contact||null, scope:z.scope||'abidjan', region:z.region||null}));
-    let rz=await fetch(sbBase()+'/rest/v1/zones?on_conflict=id', {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(zrows)});
+    let rz=await sbPost('zones?on_conflict=id', zrows);
     if(!rz.ok){
       const t=await rz.text().catch(()=>''+rz.status);
       if(/scope|region|PGRST204|42703/i.test(String(t))){
         // Ancien schéma (colonnes scope/region absentes) : repli sans elles
         const zr=ZONES.map(z=>({id:z.id, name:z.name, color:z.color, responsable:z.resp||null, contact:z.contact||null}));
-        rz=await fetch(sbBase()+'/rest/v1/zones?on_conflict=id', {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(zr)});
+        rz=await sbPost('zones?on_conflict=id', zr);
         if(!rz.ok){ const t2=await rz.text().catch(()=>''+rz.status); throw new Error('zones '+rz.status+' — '+String(t2).slice(0,160)); }
         console.warn('Zones synchronisées sans scope/region — exécutez fix-permissions.sql (v6).');
       } else { throw new Error('zones '+rz.status+' — '+String(t).slice(0,200)); }
     }
     // 2) Indicateurs ensuite (entries.indicator_id référence indicators.id) + objectifs 2030
     const trows=INDICATORS.map(ind=>({id:ind.id, category:ind.cat, name:ind.name, unit:ind.unit, target_2030:Number(targetOf(ind.id))}));
-    const rt=await fetch(sbBase()+'/rest/v1/indicators?on_conflict=id', {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(trows)});
+    const rt=await sbPost('indicators?on_conflict=id', trows);
     if(!rt.ok){ const t=await rt.text().catch(()=>''+rt.status); throw new Error('indicateurs '+rt.status+' — '+String(t).slice(0,200)); }
     // 2b) Objectifs par zone
     try{
       const zr=[]; ZONES.forEach(z=> INDICATORS.forEach(ind=> zr.push({zone_id:z.id, indicator_id:ind.id, target_2030: zoneTargetOf(z.id, ind.id)})));
-      const rzt=await fetch(sbBase()+'/rest/v1/zone_targets?on_conflict=zone_id,indicator_id', {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(zr)});
+      const rzt=await sbPost('zone_targets?on_conflict=zone_id,indicator_id', zr);
       if(!rzt.ok) console.warn('Objectifs par zone non synchronisés ('+rzt.status+') — chiffres OK.');
     }catch(e){ console.warn('Objectifs par zone non synchronisés.', e); }
     // 3) Chiffres des zones
@@ -970,12 +997,13 @@ async function pushToSupabase(){
       Object.keys(d).forEach(y=>{ const v=d[y]; if(v!=null) rows.push({zone_id:z.id, indicator_id:ind.id, year:Number(y), value:Number(v), entered_by:currentUser().name}); });
     }));
     for(let i=0;i<rows.length;i+=100){
-      const r=await fetch(sbBase()+'/rest/v1/entries?on_conflict=zone_id,indicator_id,year', {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(rows.slice(i,i+100))});
+      const r=await sbPost('entries?on_conflict=zone_id,indicator_id,year', rows.slice(i,i+100));
       if(!r.ok){ const t=await r.text().catch(()=>''+r.status); throw new Error('chiffres '+r.status+' — '+String(t).slice(0,200)); }
     }
-    _sbWriteError=''; updateConnBadge(true); updateSbStatus();
+    _sbWriteError=''; state._pendingPush=false; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e2){} setNetStatus(true); updateSbStatus();
   }catch(e){
-    // La connexion (lecture) va bien : le voyant reste vert, on signale l'écriture dans l'admin
+    // La donnée reste enregistrée en localStorage ; sera re-poussée automatiquement dès que le réseau revient (chargement suivant)
+    state._pendingPush=true; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e2){}
     _sbWriteError=String(e && e.message || e);
     console.warn('Push Supabase :', _sbWriteError);
     updateSbStatus();
@@ -1038,7 +1066,12 @@ function updateSbStatus(){
   const st=document.getElementById('sbStatus'); if(!st) return;
   if(sbConfigured()){
     if(_sbWriteError){ st.innerHTML='⚠️ <b>Connecté</b> mais écriture refusée : <span style="font-family:monospace;font-size:11px">'+esc(_sbWriteError)+'</span><br>→ Exécutez le contenu du fichier fix-permissions.sql dans Supabase (SQL Editor).'; }
-    else { st.innerHTML='✅ <b>Supabase actif</b> : '+esc(state.supabase.url)+' — saisie simultanée via la base en ligne.'; }
+    else {
+      const ok = _netLastOk ? ' · dernière vérification OK à '+new Date(_netLastOk).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '';
+      const pend = state._pendingPush ? '<br>⏳ Des saisies locales attendent d’être envoyées (réseau instable) — renvoi automatique dès la reconnexion.' : '';
+      const errLine = (_consecFail > 0) ? '<br>🟡 <b>Dernière erreur réseau :</b> <span style="font-family:monospace;font-size:11px">'+esc(_readError||'requête interrompue')+'</span><br><small>L’application fonctionne hors ligne — nouvelle tentative toutes les 20 s (et au retour sur l’onglet).</small>' : '';
+      st.innerHTML='✅ <b>Supabase actif</b> : '+esc(state.supabase.url)+ok+pend+errLine+'<br><small style="color:var(--muted)">Si le voyant reste jaune en permanence, ouvrez <b>🔌 Tester la connexion</b> ci-dessus : il affiche l’erreur exacte renvoyée par Supabase.</small>';
+    }
   }
   else { st.textContent='Statut : non configuré (mode serveur local / hors ligne).'; }
 }
@@ -1065,7 +1098,7 @@ function zoneTargetOf(zoneId, indId){
   const base = state.targets[indId] ?? indById(indId).target;
   return Math.max(1, Math.round((base||1)/Math.max(1,ZONES.length)));
 }
-// Objectif Église d'Abidjan = somme des objectifs des zones (cumul)
+// Objectif Église de Côte d'Ivoire = somme des objectifs des entités (cumul)
 function churchTargetOf(indId){ let s=0; ZONES.forEach(z=> s += zoneTargetOf(z.id, indId)); return s; }
 function targetOf(indId){ let s=0; scopedZones().forEach(z=> s+=zoneTargetOf(z.id, indId)); return s; }
 function progressOf(indId, year, zoneId){ const t=(zoneId && zoneId!=='all')? zoneTargetOf(zoneId, indId) : churchTargetOf(indId); if(!t) return 0; return Math.min(100, totalFor(indId,year,zoneId)/t*100); }
@@ -1095,10 +1128,10 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 
 /* ---------- Navigation ---------- */
 const TITLES = {
-  dashboard:['Vue d\'ensemble','Cumul des zones — Église d\'Abidjan · But Quinquennal 2030'],
+  dashboard:['Vue d\'ensemble','Cumul des entités — Côte d\'Ivoire · But Quinquennal 2030'],
   saisie:['Saisie des données','Remplissage régulier des chiffres par chaque zone'],
-  zonetargets:['Objectifs par zone','Objectif 2030 par indicateur pour chaque zone — le cumul fait l\'Église d\'Abidjan'],
-  zones:['Les zones de l\'Église d\'Abidjan','Responsables, contacts et avancement par zone'],
+  zonetargets:['Objectifs par zone','Objectif 2030 par indicateur pour chaque entité — le cumul fait l\'Église de Côte d\'Ivoire'],
+  zones:['Les zones de l\'Église de Côte d\'Ivoire','Responsables, contacts et avancement par entité'],
   carte:['Carte d\'Abidjan','Toutes les zones sur la carte — avancement vers 2030'],
   comparaison:['Comparaison des zones','Analyse comparative par indicateur et par année'],
   indicateurs:['Indicateurs & Objectifs 2030','Référentiel complet des 35 indicateurs du But Quinquennal'],
@@ -1454,6 +1487,12 @@ function renderZoneTargets(){
   const zid = sel.value || ZONES[0].id, year = state.selectedYear;
   const yEl=document.getElementById('ztYear'); if(yEl) yEl.textContent='Réel '+year;
   const cEl=document.getElementById('ztCount'); if(cEl) cEl.textContent=ZONES.length;
+  const _admin=isAdmin();
+  const _lb=document.getElementById('ztLockBar');
+  if(_lb){ _lb.style.display = _admin? 'none':'flex';
+    if(!_admin){ const _lt=document.getElementById('ztLockText'); if(_lt) _lt.textContent='Connecté en tant que « '+currentUser().name+' » ('+currentUser().roleLabel+') — la modification des objectifs est réservée à la Coordination Nationale.'; }
+  }
+  ['ztFillBtn','ztCopyBtn','ztSyncBtn'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = _admin? 'inline-flex':'none'; });
   let html='', zsum=0;
   CATEGORIES.forEach(cat=>{
     const inds = INDICATORS.filter(i=>i.cat===cat.id); if(!inds.length) return;
@@ -1925,7 +1964,8 @@ renderLogin();
 // Synchronisation en ligne : récupération initiale + rafraîchissement toutes les 20s
 syncFromServer();
 setInterval(syncFromServer, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncFromServer(); });
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67d47a69d959e6e',t:'MTc5NjkxNjUxMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67d47a69d959e6e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67dd5295a9b51bf',t:'MTc5NjkyMjMwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67dd5295a9b51bf',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
