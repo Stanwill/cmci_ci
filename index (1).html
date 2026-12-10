@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de Bord — But Quinquennal CMCI Côte d'Ivoire 2030</title>
+<style>
+:root{
+  --navy:#0F2A44; --navy2:#163A5E; --gold:#C9A227; --gold2:#E8C766;
+  --bg:#F4F6F9; --card:#FFFFFF; --text:#1E293B; --muted:#64748B; --border:#E2E8F0;
+  --green:#16A34A; --orange:#EA580C; --red:#DC2626; --blue:#2563EB; --purple:#7C3AED;
+  --radius:16px; --shadow:0 4px 24px rgba(15,42,68,.08); --shadow2:0 8px 32px rgba(15,42,68,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--blue)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+/* ===== LAYOUT ===== */
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:linear-gradient(180deg,var(--navy) 0%,#0A1E33 100%);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .3s}
+.sidebar .brand{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sidebar .brand h1{font-size:19px;line-height:1.25;letter-spacing:.3px}
+.sidebar .brand h1 span{color:var(--gold2)}
+.sidebar .brand p{font-size:11px;color:#94A3B8;margin-top:4px;letter-spacing:.8px;text-transform:uppercase}
+.nav{flex:1;padding:14px 12px;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;margin-bottom:4px;background:transparent;border:none;color:#CBD5E1;border-radius:10px;font-size:14px;text-align:left;transition:.2s}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.active{background:linear-gradient(90deg,var(--gold),#B8911F);color:#0F2A44;font-weight:700}
+.nav button .ico{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.nav .badge{margin-left:auto;background:var(--gold);color:#0F2A44;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px}
+.sidebar .userbox{padding:14px;border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18)}
+.sidebar .userbox .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#F59E0B);display:flex;align-items:center;justify-content:center;font-weight:800;color:#0F2A44;font-size:15px;flex-shrink:0}
+.sidebar .userbox .info{min-width:0}
+.sidebar .userbox .info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar .userbox .info small{color:#94A3B8;font-size:11px}
+.main{flex:1;margin-left:260px;padding:0 0 40px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar h2{font-size:20px;color:var(--navy)}
+.topbar .sub{font-size:12px;color:var(--muted)}
+.topbar .spacer{flex:1}
+.select{padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:var(--navy);min-width:130px}
+.btn{padding:9px 16px;border-radius:10px;border:none;font-size:13px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#B8911F);color:#0F2A44}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(201,162,39,.4)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-outline{background:#fff;border:1.5px solid var(--border);color:var(--navy)}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.hamburger{display:none;background:var(--navy);color:#fff;border:none;width:40px;height:40px;border-radius:10px;font-size:18px}
+.content{padding:22px 26px;max-width:1440px;margin:0 auto}
+.view{display:none;animation:fadeIn .35s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ===== CARDS & GRID ===== */
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid var(--border)}
+.card h3{font-size:15px;color:var(--navy);margin-bottom:4px}
+.card .desc{font-size:12px;color:var(--muted);margin-bottom:12px}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--gold))}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.kpi .value{font-size:30px;font-weight:800;color:var(--navy);margin:6px 0 2px;line-height:1}
+.kpi .target{font-size:12px;color:var(--muted)}
+.kpi .delta{font-size:12px;font-weight:700;margin-top:8px}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.flat{color:var(--muted)}
+.progress{height:9px;background:#E8EDF3;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress > div{height:100%;border-radius:20px;transition:width .8s ease}
+.pct{font-size:12px;font-weight:800;color:var(--navy)}
+/* ===== TABLES ===== */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--navy);color:#fff;padding:11px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{background:var(--navy2)}
+td{padding:10px 12px;border-bottom:1px solid #EEF2F7;vertical-align:middle}
+tr:hover td{background:#F8FAFC}
+tr.total-row td{background:#FEF9E7;font-weight:800;color:var(--navy)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pill-green{background:#DCFCE7;color:#166534}.pill-orange{background:#FFEDD5;color:#9A3412}.pill-red{background:#FEE2E2;color:#991B1B}.pill-blue{background:#DBEAFE;color:#1E40AF}.pill-gold{background:#FEF3C7;color:#92400E}.pill-grey{background:#E2E8F0;color:#475569}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+/* ===== FORMS ===== */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:#fff;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.field input:disabled{background:#F1F5F9;color:var(--muted)}
+.entry-table input{width:130px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;text-align:right}
+.entry-table input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.entry-table input:disabled{background:#F1F5F9}
+.cat-head td{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.7px;padding:10px 12px}
+.cat-head td small{font-weight:400;text-transform:none;letter-spacing:0;opacity:.8}
+/* ===== ZONE CARDS ===== */
+.zone-card{cursor:pointer;transition:.25s;position:relative}
+.zone-card:hover{transform:translateY(-4px);box-shadow:var(--shadow2)}
+.zone-card .zhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.zone-card .zcolor{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
+.zone-card h4{font-size:14px;color:var(--navy);line-height:1.2}
+.zone-card .resp{font-size:11px;color:var(--muted)}
+.zone-stat{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed #EEF2F7}
+.zone-stat b{color:var(--navy)}
+/* ===== CHARTS ===== */
+.chart-box{background:#fff;border-radius:12px;padding:8px 4px;overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:3px;background:linear-gradient(180deg,var(--gold),var(--navy));border-radius:3px}
+.tl-item{position:relative;padding:0 0 22px 14px}
+.tl-item::before{content:'';position:absolute;left:-25px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 2px var(--gold)}
+.tl-item .year{font-weight:800;color:var(--navy);font-size:14px}
+.tl-item p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+/* ===== MODAL / TOAST / DRAWER ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,42,68,.55);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;box-shadow:var(--shadow2);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{color:var(--navy);font-size:19px;margin-bottom:6px}
+.modal .close-x{float:right;background:#F1F5F9;border:none;width:34px;height:34px;border-radius:50%;font-size:16px}
+.drawer{position:fixed;top:0;right:-460px;width:440px;max-width:94vw;height:100vh;background:#fff;z-index:90;box-shadow:-8px 0 32px rgba(0,0,0,.15);transition:right .35s ease;overflow-y:auto;padding:24px}
+.drawer.open{right:0}
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,42,68,.35);z-index:80;display:none}
+.drawer-overlay.open{display:block}
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--navy);color:#fff;padding:13px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:var(--shadow2);animation:slideIn .3s ease;max-width:340px}
+.toast.success{background:var(--green)} .toast.error{background:var(--red)}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+/* ===== MISC ===== */
+.alert{padding:13px 16px;border-radius:12px;font-size:13px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.alert-warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.alert-info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.alert-success{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}
+.alert-danger{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.search{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;min-width:220px}
+.search:focus{outline:none;border-color:var(--gold)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:130px;height:130px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .center b{font-size:26px;color:var(--navy)}
+.ring .center small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.activity-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #F1F5F9;font-size:13px}
+.activity-item .a-ico{width:36px;height:36px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.activity-item small{color:var(--muted)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px}
+.empty .big{font-size:38px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{padding:8px 15px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:700;color:var(--muted)}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kbd{background:#F1F5F9;border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-size:11px;font-family:monospace}
+.footer-note{font-size:11px;color:var(--muted);text-align:center;padding:18px;margin-top:20px}
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:8px 0 32px rgba(0,0,0,.3)}
+  .main{margin-left:0}
+  .hamburger{display:block}
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .content{padding:16px}
+  .topbar{padding:12px 16px}
+  .drawer{width:100vw;right:-100vw}
+}
+.conn-badge{font-size:11px;font-weight:700;padding:6px 11px;border-radius:20px;white-space:nowrap}
+.conn-badge.on{background:#DCFCE7;color:#166534}
+.conn-badge.off{background:#FEF3C7;color:#92400E}
+.map-zone{cursor:pointer;transition:filter .2s}
+.map-zone:hover{filter:brightness(1.18) drop-shadow(0 3px 6px rgba(15,42,68,.35))}
+.map-zone text{pointer-events:none}
+.map-layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:900px){.map-layout{grid-template-columns:1fr}}
+@media print{
+  .sidebar,.topbar .btn,.toolbar,.hamburger{display:none!important}
+  .main{margin-left:0}
+  .view{display:none!important}
+  .view.print-active{display:block!important}
+  body{background:#fff}
+}
+/* ---- Périmètre national (Abidjan / Intérieur / Côte d'Ivoire) ---- */
+.scopetabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.scopetabs button{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:1.5px solid var(--border);border-radius:14px;background:#fff;font-weight:800;color:var(--navy);font-size:14px;cursor:pointer;transition:.2s}
+.scopetabs button small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.scopetabs button:hover{border-color:var(--gold)}
+.scopetabs button.active{border-color:var(--gold);background:linear-gradient(135deg,#FFFBEB,#FEF3C7);box-shadow:0 2px 12px rgba(201,162,39,.4)}
+@media (max-width:720px){.scopetabs button{min-width:46%}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN MODAL ===== -->
+<div class="modal-overlay open" id="loginOverlay">
+  <div class="modal" style="max-width:620px">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:42px">✝️</div>
+      <h3 style="font-size:22px">Plateforme du But Quinquennal</h3>
+      <p style="color:var(--muted);font-size:13px">CMCI Côte d'Ivoire — Suivi des indicateurs 2025 → 2030<br>« Là où nous sommes à un instant T »</p>
+    </div>
+    <p style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">👤 Qui êtes-vous ? Choisissez votre profil pour entrer :</p>
+    <input id="loginFilter" placeholder="🔍 Filtrer les profils…" oninput="filterLoginList(this.value)" style="margin-bottom:8px;padding:9px 11px;border:1.5px solid var(--border);border-radius:10px;width:100%;font-size:13px">
+    <div id="loginList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
+    <div id="pwForm" style="display:none;margin-top:14px;padding:14px;border:1.5px solid var(--gold);border-radius:12px;background:#FFFBEB">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">🔐 <span id="pwWho"></span> — entrez votre mot de passe :</div>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="pwInput" placeholder="Mot de passe" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px" onkeydown="if(event.key==='Enter')confirmLogin()">
+        <button class="btn btn-gold" onclick="confirmLogin()">Entrer</button>
+        <button class="btn btn-outline" onclick="cancelPw()">Retour</button>
+      </div>
+      <div id="pwError" style="display:none;color:var(--red);font-size:12px;font-weight:700;margin-top:8px">⛔ Mot de passe incorrect. Réessayez.</div>
+    </div>
+    <div class="alert alert-info" style="margin-top:14px">💡 <span><b>Admin</b> = coordination nationale (tout voir, modifier les objectifs). <b>Responsable de zone</b> = saisie de sa zone uniquement. <b>Observateur</b> = lecture seule.<br>🔑 <b>Mots de passe par défaut (à changer par l'admin)</b> : admin = <span class="kbd">admin2030</span> · zones &amp; observateur = <span class="kbd">cmci2030</span></span></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>✝️ CMCI <span>Côte d'Ivoire</span></h1>
+      <p>But Quinquennal · 2030</p>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button data-view="dashboard" class="active"><span class="ico">📊</span> Vue d'ensemble <span class="badge" id="navBadgeYear">2026</span></button>
+      <button data-view="saisie"><span class="ico">✍️</span> Saisie des données</button>
+      <button data-view="zones"><span class="ico">📍</span> Les zones</button>
+      <button data-view="carte"><span class="ico">🗺️</span> Carte d'Abidjan</button>
+      <button data-view="comparaison"><span class="ico">📈</span> Comparaison</button>
+      <button data-view="indicateurs"><span class="ico">🎯</span> Indicateurs &amp; Objectifs</button>
+      <button data-view="zonetargets"><span class="ico">🎯</span> Objectifs par zone</button>
+      <button data-view="historique"><span class="ico">📜</span> Historique &amp; Communication</button>
+      <button data-view="admin"><span class="ico">⚙️</span> Administration</button>
+    </nav>
+    <div class="userbox">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="avatar" id="userAvatar">—</div>
+        <div class="info"><b id="userName">—</b><small id="userRole">—</small></div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;justify-content:center" onclick="switchUser()">🔄 Changer de profil</button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div>
+        <h2 id="pageTitle">Vue d'ensemble</h2>
+        <div class="sub" id="pageSub">Progression nationale vers le But Quinquennal 2030</div>
+      </div>
+      <div class="spacer"></div>
+      <label style="font-size:12px;font-weight:700;color:var(--muted)">ANNÉE</label>
+      <select class="select" id="yearSelect" onchange="setYear(this.value)"></select>
+      <label style="font-size:12px;font-weight:700;color:var(--muted)">ZONE</label>
+      <select class="select" id="zoneFilter" onchange="setZoneFilter(this.value)"></select>
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+      <span id="connBadge" class="conn-badge off">⚪ Connexion…</span>
+    </div>
+
+    <div class="content">
+
+      <div class="scopetabs" id="scopeTabs" role="tablist" aria-label="Périmètre">
+        <button data-scope="abidjan" role="tab" onclick="setScope('abidjan')">🏙️ Abidjan<small id="scopeCntAbidjan">17 zones</small></button>
+        <button data-scope="interieur" role="tab" onclick="setScope('interieur')">🌴 Intérieur<small id="scopeCntInterieur">32 régions</small></button>
+        <button data-scope="ci" role="tab" onclick="setScope('ci')">🇨🇮 Église de Côte d'Ivoire<small id="scopeCntCi">Abidjan + Intérieur</small></button>
+      </div>
+
+      <!-- ========== VIEW: DASHBOARD ========== -->
+      <section class="view active" id="view-dashboard">
+        <div id="dashAlerts"></div>
+        <div class="grid grid-4" id="kpiRow"></div>
+        <div id="ciSplitBox" style="display:none;margin-top:16px"></div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>🎯 Progression globale vers 2030</h3>
+            <div class="desc">Moyenne pondérée de l'avancement de tous les indicateurs (total national ÷ objectif 2030)</div>
+            <div class="ring-wrap">
+              <div class="ring">
+                <svg width="130" height="130" viewBox="0 0 130 130">
+                  <circle cx="65" cy="65" r="56" fill="none" stroke="#E8EDF3" stroke-width="13"/>
+                  <circle id="globalRing" cx="65" cy="65" r="56" fill="none" stroke="url(#gradGold)" stroke-width="13" stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8"/>
+                  <defs><linearGradient id="gradGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#0F2A44"/></linearGradient></defs>
+                </svg>
+                <div class="center"><b id="globalPct">0%</b><small>atteint</small></div>
+              </div>
+              <div style="flex:1" id="globalDetail"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>📈 Évolution nationale 2025 → 2030</h3>
+            <div class="desc">Indicateur sélectionné — total de toutes les zones</div>
+            <div class="toolbar" style="margin-bottom:6px">
+              <select class="select" id="dashIndicator" style="flex:1;min-width:200px" onchange="renderDashboard()"></select>
+            </div>
+            <div class="chart-box" id="dashLineChart"></div>
+            <div class="legend"><span><i style="background:#C9A227"></i> Réalisé</span><span><i style="background:#0F2A44"></i> Objectif 2030 (projection)</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>🏆 Classement des zones</h3>
+            <div class="desc">Avancement moyen vers 2030 — cliquez sur une zone pour le détail</div>
+            <div class="table-wrap" style="max-height:360px;overflow-y:auto">
+              <table><thead><tr><th>#</th><th>Zone</th><th>Responsable</th><th>Avancement</th><th>Dernière saisie</th></tr></thead><tbody id="rankingBody"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>📂 Avancement par grand axe</h3>
+            <div class="desc">Les 5 axes du But Quinquennal</div>
+            <div id="catProgress"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>🕘 Activité récente</h3>
+            <div class="desc">Qui a saisi quoi, et quand (journal d'audit)</div>
+            <div id="activityFeed" style="max-height:320px;overflow-y:auto"></div>
+          </div>
+          <div class="card">
+            <h3>⚠️ Points de vigilance</h3>
+            <div class="desc">Zones en retard de saisie &amp; indicateurs critiques</div>
+            <div id="vigilanceList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: SAISIE ========== -->
+      <section class="view" id="view-saisie">
+        <div class="card" style="margin-bottom:16px">
+          <h3>✍️ Saisie des chiffres — remplissage régulier par zone</h3>
+          <div class="desc">Chaque zone saisit ses chiffres au fil des années. Les données sont synchronisées en ligne et horodatées avec le nom de la personne qui les a saisies.<br>⚠️ <b>Les chiffres 2025 et 2026 affichés au départ sont des exemples illustratifs</b> — chaque zone doit les remplacer par ses données réelles (cases qu'elle remplit), puis cliquer sur « 💾 Enregistrer les chiffres ». Les années 2027→2030 sont vides.</div>
+          <div class="grid grid-3">
+            <div class="field"><label>Zone</label><select id="entryZone" onchange="renderEntry()"></select></div>
+            <div class="field"><label>Année de la donnée</label><select id="entryYear" onchange="renderEntry()"></select></div>
+            <div class="field"><label>Commentaire (optionnel)</label><input id="entryComment" placeholder="Ex : campagne de janvier, nouveau local…"></div>
+          </div>
+          <div id="entryMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+          <div class="toolbar">
+            <button class="btn btn-green" id="saveEntryBtn" onclick="saveEntry()">💾 Enregistrer les chiffres</button>
+            <button class="btn btn-outline" onclick="renderEntry()">↺ Réinitialiser le formulaire</button>
+            <span id="entryProgressLabel" style="font-size:12px;font-weight:700;color:var(--navy)"></span>
+          </div>
+          <div class="progress" style="margin:0 0 14px"><div id="entryProgressBar" style="background:linear-gradient(90deg,var(--gold),var(--green));width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input class="search" id="entrySearch" placeholder="🔍 Rechercher un indicateur…" oninput="renderEntry()">
+            <div class="tabs" id="entryCatTabs" style="margin:0"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="entry-table">
+              <thead><tr><th>Indicateur</th><th>Objectif 2030 (zone)</th><th>Valeur saisie</th><th>Unité</th><th>Avancement zone</th></tr></thead>
+              <tbody id="entryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: ZONES ========== -->
+      <section class="view" id="view-zones">
+        <div class="toolbar">
+          <input class="search" id="zoneSearch" placeholder="🔍 Rechercher une zone ou un responsable…" oninput="renderZones()">
+          <span style="font-size:12px;color:var(--muted)" id="zoneCountLabel"></span>
+        </div>
+        <div class="grid grid-3" id="zoneGrid"></div>
+      </section>
+
+      <!-- ========== VIEW: CARTE ========== -->
+      <section class="view" id="view-carte">
+        <div class="card">
+          <h3 id="carteTitle">🗺️ Carte interactive d'Abidjan — les zones</h3>
+          <div class="desc" id="carteDesc">Cliquez sur une zone pour voir son détail. Les couleurs indiquent l'avancement vers 2030 pour l'année sélectionnée (<b id="mapYearLabel">2026</b>). Position schématique des zones.</div>
+          <div class="toolbar" id="mapToolbar">
+            <button class="btn btn-outline btn-sm" id="mapEditBtn" onclick="toggleMapEdit()">✏️ Mode ajustement des positions</button>
+            <button class="btn btn-outline btn-sm" id="mapResetBtn" style="display:none" onclick="resetMapPositions()">↺ Réinitialiser les positions</button>
+            <span id="mapEditHint" style="font-size:12px;color:var(--muted);display:none">Glissez les zones pour les repositionner — les positions sont sauvegardées et partagées avec toutes les zones.</span>
+          </div>
+          <div class="map-layout">
+            <div>
+              <div class="chart-box" id="mapBox" style="background:linear-gradient(180deg,#E0F2FE 0%,#FEF9E7 52%,#DBEAFE 100%)"></div>
+              <div class="legend" style="margin-top:10px">
+                <span><i style="background:#16A34A"></i> En avance (≥75%)</span>
+                <span><i style="background:#C9A227"></i> En cours (45–75%)</span>
+                <span><i style="background:#EA580C"></i> À accélérer (20–45%)</span>
+                <span><i style="background:#DC2626"></i> Critique (&lt;20%)</span>
+              </div>
+            </div>
+            <div>
+              <h4 style="color:var(--navy);font-size:13px;margin-bottom:8px">📍 Zone sélectionnée</h4>
+              <div id="mapSelected"></div>
+              <h4 style="color:var(--navy);font-size:13px;margin:14px 0 8px">🏆 Classement rapide (cliquez pour sélectionner)</h4>
+              <div id="mapRanking" style="max-height:320px;overflow-y:auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: COMPARAISON ========== -->
+      <section class="view" id="view-comparaison">
+        <div class="card" style="margin-bottom:16px">
+          <h3>📈 Comparaison entre zones</h3>
+          <div class="desc">Comparez toutes les zones sur un même indicateur, pour une année donnée.</div>
+          <div class="grid grid-3">
+            <div class="field"><label>Indicateur</label><select id="cmpIndicator" onchange="renderComparison()"></select></div>
+            <div class="field"><label>Mode d'affichage</label><select id="cmpMode" onchange="renderComparison()"><option value="bar">Graphique en barres</option><option value="table">Tableau détaillé</option></select></div>
+            <div class="field"><label>&nbsp;</label><div style="font-size:12px;color:var(--muted);padding-top:8px" id="cmpSummary"></div></div>
+          </div>
+          <div class="chart-box" id="cmpChart"></div>
+        </div>
+        <div class="card">
+          <h3>📋 Tableau comparatif détaillé</h3>
+          <div class="desc">Cliquez sur un en-tête pour trier. Année : <b id="cmpYearLabel"></b></div>
+          <div class="table-wrap" style="max-height:520px;overflow-y:auto">
+            <table><thead><tr>
+              <th onclick="sortCmp('name')">Zone ↕</th>
+              <th onclick="sortCmp('value')">Valeur ↕</th>
+              <th onclick="sortCmp('share')">Part du total ↕</th>
+              <th onclick="sortCmp('progress')">Avancement vs objectif ↕</th>
+              <th>Barre</th>
+            </tr></thead><tbody id="cmpBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: INDICATEURS ========== -->
+      <section class="view" id="view-indicateurs">
+        <div class="toolbar">
+          <input class="search" id="indSearch" placeholder="🔍 Rechercher un indicateur…" oninput="renderIndicators()">
+          <div class="tabs" id="indCatTabs" style="margin:0"></div>
+        </div>
+        <div class="card">
+          <h3>🎯 Référentiel des indicateurs &amp; objectifs 2030</h3>
+          <div class="desc">La <b>base nationale</b> est la référence de répartition. L'objectif réellement poursuivi par l'Église de Côte d'Ivoire est la <b>somme des objectifs des entités</b> (modifiez-les dans « Objectifs par zone »). Valeurs annuelles saisies dans l'onglet « Saisie des données ».</div>
+          <div class="table-wrap" style="max-height:600px;overflow-y:auto">
+            <table><thead><tr><th>Indicateur</th><th>Unité</th><th>Base nationale (réf.)</th><th id="indColSum">Σ zones (= Abidjan)</th><th id="indColYear">Total 2026</th><th>Avancement</th><th>Statut</th><th>Action</th></tr></thead><tbody id="indBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-zonetargets">
+        <div class="card" style="margin-bottom:16px">
+          <h3>🎯 Objectifs 2030 par entité — le cumul fait l'Église de Côte d'Ivoire</h3>
+          <div class="desc">Chaque zone a son <b>propre objectif</b> pour chaque indicateur. Le tableau de bord national additionne automatiquement toutes les entités : <b>Σ entités = Église de Côte d'Ivoire</b> (vue d'ensemble, carte, classement, indicateurs). Les zones et régions saisissent les réalisations dans « Saisie des données » ; l'administrateur ajuste les objectifs ici. Lecture seule pour les non-administrateurs.</div>
+          <div class="toolbar">
+            <div class="field" style="margin:0"><label>Zone</label><select id="ztZone" onchange="renderZoneTargets()"></select></div>
+            <button id="ztFillBtn" class="btn btn-outline btn-sm" onclick="ztFillEqual()">⚖️ Répartition égale de la base (÷ <span id="ztCount">17</span>)</button>
+            <button id="ztCopyBtn" class="btn btn-outline btn-sm" onclick="ztCopyToAll()">📋 Copier cette entité vers toutes</button>
+            <button id="ztSyncBtn" class="btn btn-navy btn-sm" onclick="persist();pushToSupabase();toast('☁️ Objectifs synchronisés.','success')">☁️ Synchroniser</button>
+          </div>
+          <div id="ztLockBar" class="alert alert-warn" style="display:none;margin-top:12px;align-items:center;gap:10px;flex-wrap:wrap">
+            <span>🔒 <span id="ztLockText"></span></span>
+            <button class="btn btn-navy btn-sm" onclick="switchUser()">🔐 Se connecter en administrateur (admin2030)</button>
+          </div>
+          <div id="ztSummary" style="font-size:13px;margin-top:10px;color:var(--navy)"></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" style="max-height:620px;overflow-y:auto">
+            <table><thead><tr><th>Indicateur</th><th>Unité</th><th>Objectif zone (éditable)</th><th>Σ entités (Église de Côte d'Ivoire)</th><th id="ztYear">Réel 2026</th><th>Avancement zone</th></tr></thead><tbody id="ztBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: HISTORIQUE ========== -->
+      <section class="view" id="view-historique">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>📜 L'histoire de la conquête — de l'arrivée du 1<sup>er</sup> disciple à 2030</h3>
+            <div class="desc">Immortaliser nos accomplissements : la mémoire de la région et des zones.</div>
+            <div class="timeline" id="timelineBox"></div>
+            <div class="field" style="margin-top:10px"><label>Ajouter un jalon (admin)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input id="tlYear" placeholder="Année (ex: 2027)" style="width:110px;padding:9px;border:1.5px solid var(--border);border-radius:9px">
+                <input id="tlText" placeholder="Description du jalon…" style="flex:1;min-width:180px;padding:9px;border:1.5px solid var(--border);border-radius:9px">
+                <button class="btn btn-gold btn-sm" onclick="addTimeline()">+ Ajouter</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <h3>📣 Stratégie de communication</h3>
+              <div class="desc">Comment la stratégie de conquête est partagée au peuple, aux anciens, missionnaires et dirigeants ?</div>
+              <div id="commsList"></div>
+              <div class="field" style="margin-top:10px"><label>Nouvelle communication / témoignage</label>
+                <textarea id="commText" rows="2" placeholder="Ex : Témoignage de la zone de Yopougon — 120 nouveaux disciples baptisés en mars…"></textarea>
+                <button class="btn btn-gold btn-sm" style="margin-top:8px" onclick="addComm()">📢 Publier</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>🤝 Enrôlement durable du peuple</h3>
+              <div class="desc">Suivi de l'engagement : personnes enrôlées durablement et efficacement à la cause du But Quinquennal.</div>
+              <div id="enrolSummary"></div>
+              <div class="table-wrap" style="margin-top:10px;max-height:260px;overflow-y:auto">
+                <table><thead><tr><th>Zone</th><th>Personnes enrôlées</th><th>Part</th></tr></thead><tbody id="enrolBody"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: ADMIN ========== -->
+      <section class="view" id="view-admin">
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>👥 Personnes qui fournissent les données</h3>
+            <div class="desc">Comptes de saisie par zone. Cliquez sur « Se connecter » pour agir en tant que cette personne.</div>
+            <div class="table-wrap" style="max-height:420px;overflow-y:auto">
+              <table><thead><tr><th>Nom</th><th>Rôle</th><th>Zone</th><th>Mot de passe</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <h3>📇 Responsables — noms &amp; contacts</h3>
+              <div class="desc">Modifiez le <b>nom complet</b> et le <b>contact</b> de chaque responsable de zone (Abidjan), de région ou de département (Intérieur). La modification s'applique partout immédiatement (connexion, carte, saisie, exports) et partira sur Supabase au prochain enregistrement. Cliquez sur 💾 enregistrez la ligne.</div>
+              <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center">
+                <select id="respScopeFilter" onchange="renderZoneResponsibles()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px">
+                  <option value="all">Tous</option>
+                  <option value="abidjan">🏙️ Abidjan</option>
+                  <option value="interieur">🌴 Intérieur</option>
+                </select>
+                <input id="respSearch" placeholder="Rechercher une entité ou un nom…" oninput="renderZoneResponsibles()" style="flex:1;min-width:170px;padding:8px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px">
+              </div>
+              <div class="table-wrap" style="max-height:430px;overflow-y:auto">
+                <table><thead><tr><th>Entité</th><th>Nom du responsable</th><th>Contact</th><th style="width:1%"></th></tr></thead><tbody id="zoneResponsiblesBody"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <h3>☁️ Connexion Supabase (base en ligne)</h3>
+              <div class="desc">Branchez la plateforme sur votre base Supabase pour une saisie simultanée durable sur Internet. Étapes : 1) créez un projet gratuit sur supabase.com, 2) exécutez <b>supabase-schema.sql</b> dans SQL Editor, 3) collez ci-dessous l'URL du projet et la clé <b>anon public</b> (Project Settings → API), 4) cliquez sur « Tester » puis « Activer ».</div>
+              <div class="field"><label>URL du projet Supabase</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div>
+              <div class="field"><label>Clé anon public</label><input id="sbKey" placeholder="eyJ… (ancien format) ou sb_publishable_… (nouveau format)" style="font-family:monospace;font-size:12px"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-navy btn-sm" onclick="testSupabase()">🔌 Tester la connexion</button>
+                <button class="btn btn-gold btn-sm" onclick="saveSupabaseConfig()">✅ Activer Supabase</button>
+                <button class="btn btn-outline btn-sm" onclick="disconnectSupabase()">⏸️ Déconnecter</button>
+              </div>
+              <div id="sbStatus" style="font-size:12px;margin-top:10px;color:var(--muted)">Statut : non configuré (mode serveur local / hors ligne).</div>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <h3>➕ Ajouter une zone / localité</h3>
+              <div class="desc">Créez une nouvelle zone ou localité (Abidjan ou Intérieur) : elle apparaîtra partout — menu, carte, saisie, comparaison, base Supabase — et pourra recevoir des données immédiatement. Pour l'Intérieur, renseignez aussi le périmètre « Intérieur » et la région de rattachement. Repositionnez ensuite son étiquette avec « Carte d'Abidjan → ✏️ Mode ajustement des positions ». Le mot de passe du nouveau responsable est <b>cmci2030</b> (modifiable dans le tableau des comptes ci-contre).</div>
+              <div class="grid grid-2">
+                <div class="field"><label>Nom de la zone / localité</label><input id="newZoneName" placeholder="Ex : MARABOU-EKPONAN"></div>
+                <div class="field"><label>Responsable</label><input id="newZoneResp" placeholder="Ex : Fr. Lionel Brou"></div>
+                <div class="field"><label>Contact / téléphone</label><input id="newZoneContact" placeholder="Ex : +225 07 00 00 00 00"></div>
+                <div class="field"><label>Couleur sur la carte</label><input type="color" id="newZoneColor" value="#0E7490" style="height:44px;padding:4px"></div>
+                <div class="field"><label>Périmètre</label><select id="newZoneScope"><option value="abidjan">🏙️ Abidjan (zone)</option><option value="interieur">🌴 Intérieur (région / département)</option></select></div>
+                <div class="field"><label>Région de rattachement (Intérieur)</label><input id="newZoneRegion" placeholder="Ex : Gbêkê"></div>
+              </div>
+              <button class="btn btn-gold btn-sm" onclick="addZone()">➕ Ajouter la zone</button>
+              <div id="customZonesList" style="margin-top:12px"></div>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <h3>💾 Sauvegarde &amp; transfert des données</h3>
+              <div class="desc">Les données vivent dans ce navigateur. Exportez régulièrement le fichier JSON pour les partager / les sauvegarder, puis réimportez-les sur un autre poste.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-navy btn-sm" onclick="exportJSON()">⬇️ Exporter JSON (sauvegarde complète)</button>
+                <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Importer JSON</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+                <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇️ Exporter CSV (Excel)</button>
+              </div>
+              <div class="alert alert-warn" style="margin-top:14px">⚠️ <span><b>Zone de danger :</b> la réinitialisation efface toutes les données saisies et restaure les données de démonstration.</span></div>
+              <button class="btn btn-sm" style="background:var(--red);color:#fff" onclick="resetData()">🗑️ Réinitialiser les données de démonstration</button>
+            </div>
+            <div class="card">
+              <h3>ℹ️ À propos de cette plateforme</h3>
+              <div style="font-size:13px;line-height:1.7;color:var(--muted)">
+                <p><b style="color:var(--navy)">But :</b> permettre à chaque zone de remplir régulièrement ses chiffres, afin de savoir où nous sommes à un instant T et de piloter l'avancement vers 2030.</p>
+                <p style="margin-top:8px"><b style="color:var(--navy)">Fonctionnement :</b> chaque responsable de zone se connecte avec son profil, saisit ses indicateurs pour l'année en cours, et le tableau de bord national se met à jour instantanément (graphiques, classements, alertes).</p>
+                <p style="margin-top:8px"><b style="color:var(--navy)">Évolution possible :</b> brancher cette interface sur une base de données en ligne (ex. Supabase / Firebase) pour une saisie simultanée par toutes les zones depuis leurs propres appareils.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">✝️ CMCI Côte d'Ivoire — Plateforme de suivi du But Quinquennal 2025-2030 · Données sauvegardées localement dans votre navigateur · <span id="footerMeta"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ZONE DRAWER ===== -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="zoneDrawer">
+  <button class="close-x" style="float:right;background:#F1F5F9;border:none;width:34px;height:34px;border-radius:50%" onclick="closeDrawer()">✕</button>
+  <div id="drawerContent"></div>
+</aside>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   CMCI CÔTE D'IVOIRE — TABLEAU DE BORD BUT QUINQUENNAL 2030
+   ============================================================ */
+const YEARS = [2025,2026,2027,2028,2029,2030];
+const CATEGORIES = [
+  {id:'effectifs', name:'I. Effectifs d\'ici 2030', icon:'👥'},
+  {id:'departements', name:'II. Départements d\'ici 2030', icon:'🏢'},
+  {id:'pastoral', name:'III. Actions pastorales & évangéliques', icon:'🙏'},
+  {id:'social', name:'IV. Actions sociales d\'ici 2030', icon:'🤲'},
+  {id:'communication', name:'V. Communication', icon:'📣'}
+];
+const ZONES = [
+  {id:'abatta', name:'ABATTA-AKOUEDO', color:'#2563EB', resp:'Fr. Jean-Marc Kouadio', contact:'+225 07 08 12 34 56'},
+  {id:'abobo', name:'ABOBO', color:'#DC2626', resp:'Sr. Esther Koné', contact:'+225 05 44 21 87 09'},
+  {id:'adjame', name:'ADJAME-ATT', color:'#7C3AED', resp:'Fr. Ibrahim Traoré', contact:'+225 07 47 90 23 11'},
+  {id:'anyama', name:'ANYAMA', color:'#059669', resp:'Fr. Samuel N\'Guessan', contact:'+225 01 52 66 40 78'},
+  {id:'bingerville', name:'BINGERVILLE', color:'#D97706', resp:'Sr. Grâce Aka', contact:'+225 07 09 31 55 42'},
+  {id:'bonoumin', name:'BONOUMIN-ATTOBAN', color:'#0891B2', resp:'Fr. David Koffi', contact:'+225 05 66 18 29 03'},
+  {id:'cocody', name:'COCODY-PLATEAU', color:'#DB2777', resp:'Sr. Marie-Claire Yao', contact:'+225 07 78 45 12 90'},
+  {id:'julesverne', name:'JULES VERNE-CITÉ SIR', color:'#65A30D', resp:'Fr. Emmanuel Bakayoko', contact:'+225 01 41 27 63 88'},
+  {id:'koumassi', name:'KOUMASSI', color:'#EA580C', resp:'Fr. Pierre Diarrassouba', contact:'+225 05 05 73 41 26'},
+  {id:'marcory', name:'MARCORY-TREICHVILLE', color:'#4F46E5', resp:'Sr. Aya Brou', contact:'+225 07 59 84 07 31'},
+  {id:'mpouto', name:'MPOUTO', color:'#0D9488', resp:'Fr. Jonas Ouattara', contact:'+225 01 03 95 58 14'},
+  {id:'palmeraie', name:'PALMERAIE-FAYA', color:'#9333EA', resp:'Sr. Ruth Gnahoré', contact:'+225 07 67 20 49 85'},
+  {id:'portbouet', name:'PORT-BOUËT', color:'#CA8A04', resp:'Fr. André Soro', contact:'+225 05 74 39 16 52'},
+  {id:'riviera', name:'RIVIERA 2-ANONO-SELMER', color:'#0284C7', resp:'Sr. Prisca Touré', contact:'+225 07 88 52 30 47'},
+  {id:'rosiers', name:'ROSIERS', color:'#BE185D', resp:'Fr. Michel Ebrottié', contact:'+225 01 59 61 74 20'},
+  {id:'yopougon', name:'YOPOUGON', color:'#16A34A', resp:'Fr. Koffi Amani', contact:'+225 05 46 28 91 63'},
+  {id:'eglise', name:"ÉGLISE D'ABIDJA", color:'#B45309', resp:'Sr. Naomi Kéita', contact:'+225 07 12 47 85 39'}
+];
+const INDICATORS = [
+  // I. Effectifs
+  {id:'disciples', cat:'effectifs', name:'Nombre de disciples', unit:'personnes', target:25000},
+  {id:'anciens', cat:'effectifs', name:'Nombre d\'anciens à former', unit:'personnes', target:800},
+  {id:'missionnaires', cat:'effectifs', name:'Nombre de missionnaires à susciter', unit:'personnes', target:300},
+  {id:'dirigeants', cat:'effectifs', name:'Nombre de dirigeants à former', unit:'personnes', target:5000},
+  {id:'assemblees', cat:'effectifs', name:'Nombre d\'assemblées à implanter', unit:'assemblées', target:350},
+  {id:'localites', cat:'effectifs', name:'Nombre de localités à atteindre', unit:'localités', target:600},
+  {id:'heures_priere', cat:'effectifs', name:'Heures de prières et de jeûnes investies', unit:'heures', target:50000},
+  // II. Départements
+  {id:'finances', cat:'departements', name:'Objectifs financiers (montant mobilisé)', unit:'FCFA', target:1500000000},
+  {id:'semeur', cat:'departements', name:'Effectif Semeur', unit:'personnes', target:4000},
+  {id:'rtvc', cat:'departements', name:'Auditeurs RTVC', unit:'personnes', target:12000},
+  {id:'jeunesse', cat:'departements', name:'Jeunesse — jeunes actifs', unit:'personnes', target:8000},
+  {id:'traites', cat:'departements', name:'Nombre de traités à distribuer', unit:'traités', target:500000},
+  {id:'livres', cat:'departements', name:'Nombre de livres à distribuer', unit:'livres', target:200000},
+  {id:'temples', cat:'departements', name:'Structures / temples bâtis (cumul)', unit:'structures', target:120},
+  {id:'terrains', cat:'departements', name:'Terrains acquis (cumul)', unit:'terrains', target:80},
+  {id:'enfants', cat:'departements', name:'Ministère aux enfants — nombre d\'enfants', unit:'enfants', target:6000},
+  {id:'ministres_enfants', cat:'departements', name:'Ministres aux enfants', unit:'personnes', target:600},
+  {id:'maisons_priere', cat:'departements', name:'UMPJ — maisons de prière pour toutes les nations', unit:'maisons', target:150},
+  {id:'chambres_priere', cat:'departements', name:'UMPJ — chambres de prière implantées', unit:'chambres', target:300},
+  {id:'ministres_priere', cat:'departements', name:'UMPJ — ministres de prière à susciter', unit:'personnes', target:900},
+  {id:'jeunes_prieres', cat:'departements', name:'UMPJ — jeûnes et prières à susciter', unit:'sessions', target:1200},
+  {id:'cbc', cat:'departements', name:'Étudiants au Cours Biblique par Correspondance (CBC)', unit:'étudiants', target:3500},
+  // III. Pastoral
+  {id:'jeunes_convertis', cat:'pastoral', name:'Jeunes convertis suivis / enseignés', unit:'personnes', target:5000},
+  {id:'retraites_couples', cat:'pastoral', name:'Retraites des couples organisées', unit:'retraites', target:250},
+  {id:'vacances_christ', cat:'pastoral', name:'Vacances en Christ (participants)', unit:'participants', target:4000},
+  {id:'formation_dirigeants', cat:'pastoral', name:'Formation des dirigeants spirituels (participants)', unit:'participants', target:6000},
+  {id:'camps_bibliques', cat:'pastoral', name:'Camps bibliques national & international (participants)', unit:'participants', target:3500},
+  {id:'personnes_agees', cat:'pastoral', name:'Personnes âgées et vulnérables accompagnées', unit:'personnes', target:2500},
+  {id:'campagnes_evang', cat:'pastoral', name:'Campagnes d\'évangélisation organisées', unit:'campagnes', target:400},
+  {id:'visites_pastorales', cat:'pastoral', name:'Visites pastorales effectuées', unit:'visites', target:15000},
+  // IV. Social
+  {id:'mariages', cat:'social', name:'Mariages célébrés', unit:'mariages', target:1500},
+  {id:'structures_alpha', cat:'social', name:'Alphabétisation — structures implantées', unit:'structures', target:100},
+  {id:'apprenants_alpha', cat:'social', name:'Alphabétisation — apprenants formés', unit:'apprenants', target:8000},
+  // V. Communication
+  {id:'enroles', cat:'communication', name:'Personnes enrôlées durablement à la cause', unit:'personnes', target:10000},
+  {id:'temoignages', cat:'communication', name:'Accomplissements immortalisés (témoignages/publications)', unit:'publications', target:500}
+];
+const USERS = [
+  {id:'admin', name:'Coordination Nationale', role:'admin', roleLabel:'Administrateur — Coordination nationale', zoneId:null},
+  ...ZONES.map(z=>{ const int_=(z.scope||'abidjan')==='interieur'; const nm=(z.resp && z.resp!=='À désigner')? z.resp : ('Responsable '+z.name);
+    return {id:'u_'+z.id, name:nm, role:'zone', roleLabel: int_?'Responsable de région — Intérieur':'Responsable de zone', zoneId:z.id}; }),
+  {id:'obs', name:'Visiteur / Observateur', role:'observer', roleLabel:'Observateur (lecture seule)', zoneId:null}
+];
+
+// Répartition exacte de l'objectif entre N zones (somme = base)
+function splitTarget(base, n){
+  const b = Math.max(0, Number(base)||0), q = Math.floor(b/Math.max(1,n));
+  let rem = Math.round(b - q*n);
+  const arr = new Array(Math.max(1,n)).fill(q);
+  for(let i=0;i<rem && i<arr.length;i++) arr[i]++;
+  return arr;
+}
+// Répartition exacte de chaque objectif national entre TOUTES les entités (abidjan + intérieur)
+function defaultZoneTargets(){
+  const zt = {};
+  INDICATORS.forEach(ind => {
+    const parts = splitTarget(ind.target, ZONES.length);
+    ZONES.forEach((z, zi) => { (zt[z.id] = zt[z.id] || {})[ind.id] = parts[zi]; });
+  });
+  return zt;
+}
+// Étiquette de portée pour les 17 zones existantes
+ZONES.forEach(z=>{ z.scope = z.scope || 'abidjan'; });
+
+// Intérieur : les 31 régions + le district autonome de Yamoussoukro (chefs-lieux officiels)
+const INTERIOR = [
+  {name:'AGNÉBY-TIASSA', capital:'Agboville'},
+  {name:'BAFING', capital:'Touba'},
+  {name:'BAGOUÉ', capital:'Boundiali'},
+  {name:'BÉLIER', capital:'Toumodi'},
+  {name:'BÉRÉ', capital:'Mankono'},
+  {name:'BOUNKANI', capital:'Bouna'},
+  {name:'CAVALLY', capital:'Guiglo'},
+  {name:'FOLON', capital:'Minignan'},
+  {name:'GBÊKÊ', capital:'Bouaké'},
+  {name:'GBÔKLÉ', capital:'Sassandra'},
+  {name:'GÔH', capital:'Gagnoa'},
+  {name:'GONTOUGO', capital:'Bondoukou'},
+  {name:'GRANDS-PONTS', capital:'Dabou'},
+  {name:'GUÉMON', capital:'Duékoué'},
+  {name:'HAUT-SASSANDRA', capital:'Daloa'},
+  {name:'HAMBOL', capital:'Katiola'},
+  {name:'IFFOU', capital:'Daoukro'},
+  {name:'INDÉNIÉ-DJUABLIN', capital:'Abengourou'},
+  {name:'KABADOUGOU', capital:'Odienné'},
+  {name:'LA MÉ', capital:'Adzopé'},
+  {name:'LÔH-DJIBOUA', capital:'Divo'},
+  {name:'MARAHOUÉ', capital:'Bouaflé'},
+  {name:'MORONOU', capital:'Bongouanou'},
+  {name:'NAWA', capital:'Soubré'},
+  {name:'N’ZI', capital:'Dimbokro'},
+  {name:'PORO', capital:'Korhogo'},
+  {name:'SAN-PÉDRO', capital:'San-Pédro'},
+  {name:'SUD-COMOÉ', capital:'Aboisso'},
+  {name:'TCHOLOGO', capital:'Ferkessédougou'},
+  {name:'TONKPI', capital:'Man'},
+  {name:'WORODOUGOU', capital:'Séguéla'},
+  {name:'YAMOUSSOUKRO', capital:'Yamoussoukro'}
+];
+INTERIOR.forEach((r,i)=>{
+  const hue = (i*47 + 152) % 360;
+  const id = r.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  ZONES.push({id, name:r.name, color:`hsl(${hue},58%,44%)`, resp:'À désigner', contact:'À renseigner', scope:'interieur', capital:r.capital});
+});
+
+/* ---------- Seed data (démonstration réaliste) ---------- */
+function seededRand(seed){ let x = Math.sin(seed*999.7)*10000; return x - Math.floor(x); }
+function buildSeedData(){
+  const data = {}; // data[zoneId][indId][year] = value
+  const zt = defaultZoneTargets();
+  ZONES.forEach((z, zi)=>{
+    data[z.id] = {};
+    INDICATORS.forEach((ind, ii)=>{
+      const t = zt[z.id][ind.id];
+      // Progression démo : 2025 ~ 15-45% de l'objectif, 2026 un peu plus (plafond 90%)
+      const f25 = 0.15 + seededRand(zi*31+ii*7+3)*0.30;
+      const f26 = Math.min(0.90, f25 + 0.07 + seededRand(zi*13+ii*29+5)*0.15);
+      data[z.id][ind.id] = { 2025: Math.round(t*f25), 2026: Math.round(t*f26) };
+    });
+  });
+  return data;
+}
+function defaultState(){
+  return {
+    version:1,
+    data: buildSeedData(),
+    targets: Object.fromEntries(INDICATORS.map(i=>[i.id, i.target])),
+    zoneTargets: defaultZoneTargets(),
+    scope: 'abidjan',
+    customZones: [],
+    zoneProfiles: {},
+    zonePositions: {},
+    currentUserId:'admin',
+    selectedYear:2026,
+    zoneFilter:'all',
+    entryZoneId:'yopougon',
+    entryYear:2026,
+    entryCat:'all',
+    indCat:'all',
+    lastUpdated: Object.fromEntries(ZONES.map(z=>[z.id, '2026-11-'+String(10+ (z.id.length%18)).padStart(2,'0')])),
+    activity: [
+      {user:'Sr. Marie-Claire Yao', zone:'COCODY-PLATEAU', text:'a saisi les chiffres 2026 (35 indicateurs)', date:'05 déc. 2026, 09:42'},
+      {user:'Fr. Koffi Amani', zone:'YOPOUGON', text:'a saisi les chiffres 2026 (35 indicateurs)', date:'04 déc. 2026, 16:15'},
+      {user:'Coordination Nationale', zone:'National', text:'a validé les objectifs 2030 du référentiel', date:'02 déc. 2026, 11:03'},
+      {user:'Fr. Jean-Marc Kouadio', zone:'ABATTA-AKOUEDO', text:'a saisi les chiffres 2026 (35 indicateurs)', date:'01 déc. 2026, 14:28'},
+      {user:'Sr. Esther Koné', zone:'ABOBO', text:'a saisi les chiffres 2025 (35 indicateurs)', date:'28 nov. 2026, 10:51'}
+    ],
+    timeline: [
+      {year:'Arrivée du 1er disciple', text:'Les premières semences de l\'Évangile sont plantées dans la région d\'Abidjan. La conquête commence.'},
+      {year:'2025 — Lancement', text:'Lancement officiel du But Quinquennal : 17 zones mobilisées autour de 35 indicateurs mesurables.'},
+      {year:'2026 — Année en cours', text:'Premières saisies annuelles par zone. Le tableau de bord permet de savoir où nous sommes à un instant T.'},
+      {year:'2027-2029 — Accélération', text:'Montée en puissance des campagnes d\'évangélisation, des implantations d\'assemblées et des actions sociales.'},
+      {year:'2030 — Objectif', text:'Atteinte des objectifs : 25 000 disciples, 350 assemblées, 600 localités atteintes, et l\'histoire de la conquête écrite et immortalisée.'}
+    ],
+    comms: [
+      {author:'Coordination Nationale', date:'Décembre 2026', text:'Stratégie 2027 : chaque zone organise au moins une campagne d\'évangélisation par trimestre et rend compte chaque mois via la plateforme.'},
+      {author:'Zone de Yopougon', date:'Novembre 2026', text:'Témoignage : 120 nouveaux disciples baptisés lors de la campagne de novembre. Gloire à Dieu !'},
+      {author:'Zone de Cocody-Plateau', date:'Octobre 2026', text:'Lancement du programme d\'alphabétisation : 3 nouvelles structures ouvertes dans le quartier.'}
+    ]
+  };
+}
+
+/* ---------- State ---------- */
+const LS_KEY = 'cmci_dashboard_v2';
+// Supabase pré-configuré (clé publishable = publique par conception, sans danger à embarquer)
+const SB_DEFAULTS = {url:'https://pjxssdgisfsbgmwjrycx.supabase.co', anonKey:'sb_publishable_qrIvz-x73skt_EgiIfWBxw_8U3iVu15'};
+let _sbWriteError='';
+let state;
+try{ const raw = localStorage.getItem(LS_KEY); state = raw ? JSON.parse(raw) : defaultState(); if(!state.data) state = defaultState(); }
+catch(e){ state = defaultState(); }
+// --- Fusion des zones créées par l'administrateur (customZones) dans les structures runtime ---
+if(!state.zoneTargets) state.zoneTargets={};
+if(!state.customZones) state.customZones=[];
+if(!state.zonePositions) state.zonePositions={};
+if(!state.lastUpdated) state.lastUpdated={};
+if(!state.scope) state.scope='abidjan';
+function mergeCustomZonesIntoRuntime(){
+  state.customZones.forEach(z=>{
+    if(!ZONES.find(x=>x.id===z.id)) ZONES.push({id:z.id, name:z.name, color:z.color, resp:z.resp, contact:z.contact||''});
+    if(!USERS.find(u=>u.id==='u_'+z.id)) USERS.push({id:'u_'+z.id, name:(z.resp&&z.resp!=='À désigner')?z.resp:('Responsable '+z.name), role:'zone', roleLabel:(z.scope||'abidjan')==='interieur'?'Responsable de région — Intérieur':'Responsable de zone', zoneId:z.id});
+    if(!ZONE_POS[z.id]) ZONE_POS[z.id] = z.pos || {x:60, y:150+((ZONES.length*53)%280), w:150, h:54};
+    if(!state.data[z.id]) state.data[z.id]={};
+    if(!state.lastUpdated[z.id]) state.lastUpdated[z.id]='—';
+  });
+  ZONES.forEach(z=>{
+    if(!state.zoneTargets[z.id]) state.zoneTargets[z.id]={};
+    INDICATORS.forEach(ind=>{
+      if(state.zoneTargets[z.id][ind.id]==null){
+        const base = state.targets[ind.id] ?? ind.target;
+        state.zoneTargets[z.id][ind.id] = Math.max(0, Math.round((base||0)/Math.max(1,ZONES.length)));
+      }
+    });
+  });
+}
+mergeCustomZonesIntoRuntime();
+// --- Appliquer les profils responsables modifiés par l'admin (survit au rechargement / présent sur les autres postes via export) ---
+if(!state.zoneProfiles) state.zoneProfiles={};
+Object.entries(state.zoneProfiles).forEach(([id,p])=>{ const z=ZONES.find(x=>x.id===id); if(z){ if(p.resp) z.resp=p.resp; z.contact=(p.contact!==undefined? p.contact : z.contact); } });
+USERS.forEach(u=>{ if(u.role!=='zone') return; const z=zoneById(u.zoneId); if(!z) return;
+  u.name = (z.resp && z.resp!=='À désigner') ? z.resp : ('Responsable '+z.name);
+  u.roleLabel = (z.scope||'abidjan')==='interieur' ? 'Responsable de région — Intérieur' : 'Responsable de zone'; });
+let _syncTimer=null, _serverOnline=false, _lastServerUpdatedAt=null;
+function persist(){ try{ state.updatedAt = new Date().toISOString(); localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} scheduleServerSync(); }
+function scheduleServerSync(){ clearTimeout(_syncTimer); if(sbConfigured()){ _syncTimer=setTimeout(pushToSupabase, 600); return; } if(!_serverOnline) return; _syncTimer=setTimeout(pushToServer, 600); }
+async function pushToServer(){ try{ const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}); if(r.ok){ _lastServerUpdatedAt=state.updatedAt; updateConnBadge(true);} }catch(e){ updateConnBadge(false);} }
+function updateConnBadge(online){ _serverOnline=online; const b=document.getElementById('connBadge'); if(!b) return; b.textContent = online? '🟢 En ligne — base partagée' : '🟡 Hors ligne — mode local'; b.className='conn-badge '+(online?'on':'off'); }
+let _consecFail=0, _netLastOk=0;
+// Hystérésis : une seule erreur ponctuelle ne fait pas basculer le voyant (réseau parfois capricieux).
+// Il faut 2 échecs consécutifs (~40 s de coupure) avant le jaune ; une seule réussite remet le vert immédiatement.
+function setNetStatus(ok){
+  if(ok){ _consecFail=0; _netLastOk=Date.now(); updateConnBadge(true); }
+  else { _consecFail=(_consecFail||0)+1; if(_consecFail>=2) updateConnBadge(false); }
+}
+async function syncFromServer(){
+  if(sbConfigured()){ return loadFromSupabase(); }
+  try{
+    const r=await fetch('/api/state'); if(!r.ok) throw new Error('no');
+    const s=await r.json();
+    if(s && s.data){
+      if(!_lastServerUpdatedAt || (s.updatedAt && s.updatedAt!==_lastServerUpdatedAt && s.updatedAt!==state.updatedAt)){
+        state=s; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+        _lastServerUpdatedAt=s.updatedAt; renderAll();
+      }
+      setNetStatus(true);
+    } else {
+      // Serveur vide : première connexion -> on y pousse les données locales (amorçage)
+      _lastServerUpdatedAt = state.updatedAt || null;
+      setNetStatus(true); pushToServer();
+    }
+  }catch(e){ setNetStatus(false); }
+}
+function currentUser(){ return USERS.find(u=>u.id===state.currentUserId) || USERS[0]; }
+function canEditZone(zoneId){ const u=currentUser(); if(u.role==='admin') return true; if(u.role==='zone') return u.zoneId===zoneId; return false; }
+function isAdmin(){ return currentUser().role==='admin'; }
+/* ---------- Mots de passe (hachage simple — en production, utiliser Supabase Auth) ---------- */
+function hashPw(pw){
+  const s='cmci:'+String(pw||''); let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){ const ch=s.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+}
+function ensurePasswords(){ if(!state.passwords) state.passwords={}; USERS.forEach(u=>{ if(!state.passwords[u.id]) state.passwords[u.id]=hashPw(u.role==='admin'?'admin2030':'cmci2030'); }); }
+function verifyPw(userId,pw){ ensurePasswords(); return state.passwords[userId]===hashPw(pw); }
+function changePw(userId){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const el=document.getElementById('pw_'+userId); const v=(el.value||'').trim();
+  if(v.length<4){ toast('Mot de passe trop court (4 caractères minimum).','error'); return; }
+  ensurePasswords(); state.passwords[userId]=hashPw(v); persist();
+  el.value=''; toast('🔐 Mot de passe mis à jour pour '+USERS.find(u=>u.id===userId).name+'.','success');
+}
+
+/* ---------- SUPABASE (base en ligne) ---------- */
+function sbConfigured(){ return !!(state.supabase && state.supabase.url && state.supabase.anonKey); }
+function sbHeaders(){ return {'apikey':state.supabase.anonKey,'Authorization':'Bearer '+state.supabase.anonKey,'Content-Type':'application/json'}; }
+function sbBase(){ return (state.supabase.url||'').replace(/\/rest\/v1\/?$/,'').replace(/\/$/,''); }
+function sbBaseFrom(u){ return (u||'').replace(/\/rest\/v1\/?$/,'').replace(/\/$/,''); }
+async function sbFetch(path, opts){
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),8000);
+  let r;
+  try{ r=await fetch(sbBase()+'/rest/v1/'+path, {headers:sbHeaders(), signal:ctrl.signal, ...(opts||{})}); }
+  finally{ clearTimeout(to); }
+  if(!r.ok) throw new Error('Supabase '+r.status);
+  const t=await r.text(); return t? JSON.parse(t):null;
+}
+// POST vers Supabase avec timeout 10s (utilisé pour les écritures)
+async function sbPost(path, body){
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),10000);
+  try{
+    return await fetch(sbBase()+'/rest/v1/'+path, {method:'POST', headers:{...sbHeaders(),'Prefer':'resolution=merge-duplicates,return=minimal'}, signal:ctrl.signal, body:JSON.stringify(body)});
+  } finally { clearTimeout(to); }
+}
+async function loadFromSupabase(){
+  const ae=document.activeElement;
+  if(ae && (ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')) return; // ne pas écraser une saisie en cours
+  try{
+    const [entries, inds, acts, tls, cms, zt, remoteZones] = await Promise.all([
+      sbFetch('entries?select=*&limit=5000').catch(()=>null),
+      sbFetch('indicators?select=*').catch(()=>null),
+      sbFetch('activity_log?select=*&order=created_at.desc&limit=60').catch(()=>null),
+      sbFetch('timeline?select=*&order=id.asc').catch(()=>null),
+      sbFetch('comms?select=*&order=created_at.desc').catch(()=>null),
+      sbFetch('zone_targets?select=*').catch(()=>null),
+      sbFetch('zones?select=*').catch(()=>null)
+    ]);
+    const anyOk = [entries, inds, acts, tls, cms, zt, remoteZones].some(x=>x!==null);
+    if(!anyOk){ setNetStatus(false); updateSbStatus(); return; } // vraie coupure : on garde TOUTES les données locales
+    if(remoteZones && remoteZones.length){
+      let _remoteChanged=false;
+      remoteZones.forEach(r=>{
+        if(!r || !r.id) return;
+        // Zone déjà connue localement : appliquer la valeur distante (responsable / contact / périmètre) — la base Supabase est la référence partagée
+        const known=ZONES.find(z=>z.id===r.id);
+        if(known){
+          if(r.responsable && r.responsable!==known.resp){ known.resp=r.responsable; _remoteChanged=true; }
+          if(r.contact!=null && r.contact!==known.contact){ known.contact=r.contact||''; _remoteChanged=true; }
+          if(r.name && r.name!==known.name){ known.name=r.name; _remoteChanged=true; }
+          if(r.scope) known.scope=r.scope;
+          if(r.region) known.region=r.region;
+          if(_remoteChanged){
+            state.zoneProfiles=state.zoneProfiles||{};
+            state.zoneProfiles[known.id]={resp:known.resp, contact:known.contact};
+            const u=USERS.find(x=>x.zoneId===known.id);
+            if(u){ u.name=(known.resp && known.resp!=='À désigner')?known.resp:('Responsable '+known.name); u.roleLabel=(known.scope||'abidjan')==='interieur'?'Responsable de région — Intérieur':'Responsable de zone'; }
+          }
+          return;
+        }
+        const zone={id:r.id, name:r.name, color:r.color||'#0E7490', resp:r.responsable||'Responsable', contact:r.contact||'', scope:(r.scope||'abidjan'), ...(r.region?{region:r.region}:{})};
+        ZONES.push(zone);
+        USERS.push({id:'u_'+zone.id, name:zone.resp, role:'zone', roleLabel:(zone.scope||'abidjan')==='interieur'?'Responsable de région — Intérieur':'Responsable de zone', zoneId:zone.id});
+        ZONE_POS[zone.id]={x:60, y:150+((ZONES.length*53)%280), w:150, h:54};
+        zone.pos=ZONE_POS[zone.id];
+        state.customZones=state.customZones||[]; if(!state.customZones.find(z=>z.id===zone.id)) state.customZones.push(zone);
+        if(!state.data[zone.id]) state.data[zone.id]={}; if(!state.lastUpdated[zone.id]) state.lastUpdated[zone.id]='—';
+        _remoteChanged=true;
+      });
+      if(_remoteChanged) persist();
+    }
+    if(zt && zt.length){ zt.forEach(r=>{ if(!state.zoneTargets[r.zone_id]) state.zoneTargets[r.zone_id]={}; state.zoneTargets[r.zone_id][r.indicator_id]=Number(r.target_2030); }); }
+    const _pending = !!state._pendingPush; // saisies locales pas encore envoyées : la base distante ne doit PAS les écraser
+    if(!_pending && (!entries || !entries.length)){ setNetStatus(true); updateSbStatus(); await pushToSupabase(); return; }
+    if(entries && entries.length && !_pending){
+      const newData={}; ZONES.forEach(z=>{ newData[z.id]={}; INDICATORS.forEach(i=>{ newData[z.id][i.id]={}; }); });
+      entries.forEach(e=>{ if(newData[e.zone_id] && newData[e.zone_id][e.indicator_id]) newData[e.zone_id][e.indicator_id][e.year]=Number(e.value); });
+      state.data=newData;
+    }
+    if(inds && inds.length) inds.forEach(r=>{ if(r.target_2030!=null) state.targets[r.indicator_id]=Number(r.target_2030); });
+    if(acts && acts.length) state.activity=acts.map(a=>({user:a.user_name, zone:a.zone_name, text:a.text, date:new Date(a.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}));
+    if(tls && tls.length) state.timeline=tls.map(t=>({year:t.year_label, text:t.text}));
+    if(cms && cms.length) state.comms=cms.map(c=>({author:c.author, date:c.date_label, text:c.text}));
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+    renderAll(); setNetStatus(true); updateSbStatus();
+    if(_pending) await pushToSupabase(); // re-pousser automatiquement dès que le réseau revient (attendu avant de rendre la main)
+  }catch(e){ setNetStatus(false); updateSbStatus(); }
+}
+async function pushToSupabase(){
+  if(!sbConfigured()) return;
+  try{
+    // 1) Zones d'abord (entries.zone_id référence zones.id)
+    const zrows=ZONES.map(z=>({id:z.id, name:z.name, color:z.color, responsable:z.resp||null, contact:z.contact||null, scope:z.scope||'abidjan', region:z.region||null}));
+    let rz=await sbPost('zones?on_conflict=id', zrows);
+    if(!rz.ok){
+      const t=await rz.text().catch(()=>''+rz.status);
+      if(/scope|region|PGRST204|42703/i.test(String(t))){
+        // Ancien schéma (colonnes scope/region absentes) : repli sans elles
+        const zr=ZONES.map(z=>({id:z.id, name:z.name, color:z.color, responsable:z.resp||null, contact:z.contact||null}));
+        rz=await sbPost('zones?on_conflict=id', zr);
+        if(!rz.ok){ const t2=await rz.text().catch(()=>''+rz.status); throw new Error('zones '+rz.status+' — '+String(t2).slice(0,160)); }
+        console.warn('Zones synchronisées sans scope/region — exécutez fix-permissions.sql (v6).');
+      } else { throw new Error('zones '+rz.status+' — '+String(t).slice(0,200)); }
+    }
+    // 2) Indicateurs ensuite (entries.indicator_id référence indicators.id) + objectifs 2030
+    const trows=INDICATORS.map(ind=>({id:ind.id, category:ind.cat, name:ind.name, unit:ind.unit, target_2030:Number(targetOf(ind.id))}));
+    const rt=await sbPost('indicators?on_conflict=id', trows);
+    if(!rt.ok){ const t=await rt.text().catch(()=>''+rt.status); throw new Error('indicateurs '+rt.status+' — '+String(t).slice(0,200)); }
+    // 2b) Objectifs par zone
+    try{
+      const zr=[]; ZONES.forEach(z=> INDICATORS.forEach(ind=> zr.push({zone_id:z.id, indicator_id:ind.id, target_2030: zoneTargetOf(z.id, ind.id)})));
+      const rzt=await sbPost('zone_targets?on_conflict=zone_id,indicator_id', zr);
+      if(!rzt.ok) console.warn('Objectifs par zone non synchronisés ('+rzt.status+') — chiffres OK.');
+    }catch(e){ console.warn('Objectifs par zone non synchronisés.', e); }
+    // 3) Chiffres des zones
+    const rows=[];
+    ZONES.forEach(z=> INDICATORS.forEach(ind=>{
+      const d=state.data[z.id] && state.data[z.id][ind.id]; if(!d) return;
+      Object.keys(d).forEach(y=>{ const v=d[y]; if(v!=null) rows.push({zone_id:z.id, indicator_id:ind.id, year:Number(y), value:Number(v), entered_by:currentUser().name}); });
+    }));
+    for(let i=0;i<rows.length;i+=100){
+      const r=await sbPost('entries?on_conflict=zone_id,indicator_id,year', rows.slice(i,i+100));
+      if(!r.ok){ const t=await r.text().catch(()=>''+r.status); throw new Error('chiffres '+r.status+' — '+String(t).slice(0,200)); }
+    }
+    _sbWriteError=''; state._pendingPush=false; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e2){} setNetStatus(true); updateSbStatus();
+  }catch(e){
+    // La donnée reste enregistrée en localStorage ; sera re-poussée automatiquement dès que le réseau revient (chargement suivant)
+    state._pendingPush=true; try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e2){}
+    _sbWriteError=String(e && e.message || e);
+    console.warn('Push Supabase :', _sbWriteError);
+    updateSbStatus();
+  }
+}
+async function sbInsertActivity(text, zoneName){
+  if(!sbConfigured()) return;
+  try{ await sbFetch('activity_log', {method:'POST', headers:{...sbHeaders(),'Prefer':'return=minimal'}, body:JSON.stringify({user_name:currentUser().name, zone_name:zoneName, text})}); }catch(e){}
+}
+async function sbInsertTimeline(yearLabel, text){
+  if(!sbConfigured()) return;
+  try{ await sbFetch('timeline', {method:'POST', headers:{...sbHeaders(),'Prefer':'return=minimal'}, body:JSON.stringify({year_label:yearLabel, text})}); }catch(e){}
+}
+async function sbInsertComm(author, dateLabel, text){
+  if(!sbConfigured()) return;
+  try{ await sbFetch('comms', {method:'POST', headers:{...sbHeaders(),'Prefer':'return=minimal'}, body:JSON.stringify({author, date_label:dateLabel, text})}); }catch(e){}
+}
+async function testSupabase(){
+  const url=document.getElementById('sbUrl').value.trim(), key=document.getElementById('sbKey').value.replace(/\s+/g,'');
+  const st=document.getElementById('sbStatus');
+  if(!url||!key){ st.textContent='⚠️ Renseignez l\'URL et la clé anon.'; return; }
+  st.textContent='⏳ Test de connexion…';
+  try{
+    const r=await fetch(sbBaseFrom(url)+'/rest/v1/indicators?select=id&limit=1', {headers:{'apikey':key,'Authorization':'Bearer '+key}});
+    if(r.ok){
+      st.textContent='⏳ Lecture OK — test d\'écriture…';
+      try{
+        const z0=ZONES[0];
+        const wr=await fetch(sbBaseFrom(url)+'/rest/v1/zones?on_conflict=id', {method:'POST', headers:{'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify([{id:z0.id, name:z0.name, color:z0.color, responsable:z0.resp||null, contact:z0.contact||null}])});
+        if(wr.ok){ st.innerHTML='✅ Connexion réussie : lecture et écriture OK ! Cliquez sur « Activer Supabase ».'; }
+        else {
+          let d=''; try{ d=(await wr.text()).slice(0,220); }catch(e){}
+          st.innerHTML='⚠️ Lecture OK mais ÉCRITURE refusée ('+wr.status+'). Détail Supabase : <span style="font-family:monospace;font-size:11px">'+esc(d)+'</span><br>→ Exécutez le contenu du fichier fix-permissions.sql dans Supabase (SQL Editor → New query → Run), puis cliquez de nouveau sur « Tester ».';
+        }
+      }catch(e){ st.innerHTML='⚠️ Lecture OK mais écriture impossible. Vérifiez fix-permissions.sql.'; }
+    }
+    else {
+      let detail=''; try{ detail=(await r.text()).slice(0,220); }catch(e){}
+      st.innerHTML='❌ Échec ('+r.status+'). Détail Supabase : <span style="font-family:monospace;font-size:11px">'+esc(detail)+'</span><br>Vérifiez : 1) la clé copiée en entier sans espaces, 2) que supabase-schema.sql a bien été exécuté (étape 2), 3) l\'URL sans crochets.';
+    }
+  }catch(e){ st.textContent='❌ Impossible de joindre Supabase. Vérifiez votre connexion Internet.'; }
+}
+function saveSupabaseConfig(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const url=document.getElementById('sbUrl').value.trim(), key=document.getElementById('sbKey').value.trim();
+  if(!url||!key){ toast('Renseignez l\'URL et la clé anon.','error'); return; }
+  if(!state.supabase) state.supabase={};
+  state.supabase.url=sbBaseFrom(url); state.supabase.anonKey=key;
+  persist(); toast('☁️ Supabase activé — synchronisation en cours…','success');
+  loadFromSupabase();
+}
+function disconnectSupabase(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  state.supabase={url:'',anonKey:''}; persist();
+  document.getElementById('sbUrl').value=''; document.getElementById('sbKey').value='';
+  updateSbStatus(); toast('⏸️ Supabase déconnecté — retour au mode serveur local.','success');
+  syncFromServer();
+}
+function updateSbStatus(){
+  const st=document.getElementById('sbStatus'); if(!st) return;
+  if(sbConfigured()){
+    if(_sbWriteError){ st.innerHTML='⚠️ <b>Connecté</b> mais écriture refusée : <span style="font-family:monospace;font-size:11px">'+esc(_sbWriteError)+'</span><br>→ Exécutez le contenu du fichier fix-permissions.sql dans Supabase (SQL Editor).'; }
+    else {
+      const ok = _netLastOk ? ' · dernière vérification réussie à '+new Date(_netLastOk).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '';
+      const pend = state._pendingPush ? '<br>⏳ Des saisies locales attendent d’être envoyées (réseau instable) — renvoi automatique dès la reconnexion.' : '';
+      st.innerHTML='✅ <b>Supabase actif</b> : '+esc(state.supabase.url)+ok+pend+'<br><small style="color:var(--muted)">En cas de coupure : vos données restent enregistrées sur cet appareil et seront synchronisées automatiquement au retour du réseau (vérification toutes les 20 s ou au retour sur l’onglet).</small>';
+    }
+  }
+  else { st.textContent='Statut : non configuré (mode serveur local / hors ligne).'; }
+}
+
+/* ---------- Helpers ---------- */
+function fmt(n){ if(n==null||isNaN(n)) return '—'; return Number(n).toLocaleString('fr-FR'); }
+function fmtCompact(n){ if(n>=1e9) return (n/1e9).toFixed(2).replace('.',',')+' Md'; if(n>=1e6) return (n/1e6).toFixed(1).replace('.',',')+' M'; if(n>=1e3) return (n/1e3).toFixed(1).replace('.',',')+' k'; return fmt(n); }
+function indById(id){ return INDICATORS.find(i=>i.id===id); }
+function zoneById(id){ return ZONES.find(z=>z.id===id); }
+// Périmètre d'affichage : 'abidjan' (zones) | 'interieur' (régions) | 'ci' (tout)
+function scopedZones(){ const s=state.scope||'abidjan'; return s==='ci' ? ZONES : ZONES.filter(z=>(z.scope||'abidjan')===s); }
+function scopeTitle(){ return (state.scope==='abidjan')?'Abidjan':(state.scope==='interieur')?'Intérieur':"Église de Côte d'Ivoire"; }
+function scopeLabel(){ return (state.scope==='abidjan')?'Abidjan':(state.scope==='interieur')?"l'Intérieur":"la Côte d'Ivoire"; }
+function getVal(zoneId, indId, year){ const d = state.data[zoneId] && state.data[zoneId][indId]; return d ? (d[year] ?? null) : null; }
+function totalFor(indId, year, zoneId){
+  if(zoneId && zoneId!=='all'){ const v=getVal(zoneId,indId,year); return v==null?0:v; }
+  return scopedZones().reduce((s,z)=>{ const v=getVal(z.id,indId,year); return s+(v==null?0:v); },0);
+}
+// Objectif d'une zone pour un indicateur (modifiable dans « Objectifs par zone »)
+function zoneTargetOf(zoneId, indId){
+  const zt = state.zoneTargets && state.zoneTargets[zoneId];
+  const v = zt && zt[indId];
+  if(v!=null && !isNaN(Number(v))) return Number(v);
+  const base = state.targets[indId] ?? indById(indId).target;
+  return Math.max(1, Math.round((base||1)/Math.max(1,ZONES.length)));
+}
+// Objectif Église de Côte d'Ivoire = somme des objectifs des entités (cumul)
+function churchTargetOf(indId){ let s=0; ZONES.forEach(z=> s += zoneTargetOf(z.id, indId)); return s; }
+function targetOf(indId){ let s=0; scopedZones().forEach(z=> s+=zoneTargetOf(z.id, indId)); return s; }
+function progressOf(indId, year, zoneId){ const t=(zoneId && zoneId!=='all')? zoneTargetOf(zoneId, indId) : churchTargetOf(indId); if(!t) return 0; return Math.min(100, totalFor(indId,year,zoneId)/t*100); }
+function globalProgress(year, zoneId){
+  let sum=0, n=0;
+  INDICATORS.forEach(ind=>{ const t=(zoneId && zoneId!=='all')? zoneTargetOf(zoneId,ind.id) : churchTargetOf(ind.id); if(t>0){ sum += Math.min(100, totalFor(ind.id,year,zoneId)/t*100); n++; } });
+  return n? sum/n : 0;
+}
+function catProgress(catId, year, zoneId){
+  const inds = INDICATORS.filter(i=>i.cat===catId); let sum=0;
+  inds.forEach(ind=>{ const t=(zoneId && zoneId!=='all')? zoneTargetOf(zoneId,ind.id) : churchTargetOf(ind.id); if(t>0) sum += Math.min(100, totalFor(ind.id,year,zoneId)/t*100); });
+  return inds.length? sum/inds.length : 0;
+}
+function statusPill(pct){
+  if(pct>=75) return '<span class="pill pill-green">● En avance</span>';
+  if(pct>=45) return '<span class="pill pill-gold">● En cours</span>';
+  if(pct>=20) return '<span class="pill pill-orange">● À accélérer</span>';
+  return '<span class="pill pill-red">● Critique</span>';
+}
+function progressColor(pct){ return pct>=75?'var(--green)':pct>=45?'var(--gold)':pct>=20?'var(--orange)':'var(--red)'; }
+function toast(msg, type){
+  const t=document.createElement('div'); t.className='toast '+(type||''); t.textContent=msg;
+  document.getElementById('toastWrap').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 3400);
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Navigation ---------- */
+const TITLES = {
+  dashboard:['Vue d\'ensemble','Cumul des entités — Côte d\'Ivoire · But Quinquennal 2030'],
+  saisie:['Saisie des données','Remplissage régulier des chiffres par chaque zone'],
+  zonetargets:['Objectifs par zone','Objectif 2030 par indicateur pour chaque entité — le cumul fait l\'Église de Côte d\'Ivoire'],
+  zones:['Les zones de l\'Église de Côte d\'Ivoire','Responsables, contacts et avancement par entité'],
+  carte:['Carte d\'Abidjan','Toutes les zones sur la carte — avancement vers 2030'],
+  comparaison:['Comparaison des zones','Analyse comparative par indicateur et par année'],
+  indicateurs:['Indicateurs & Objectifs 2030','Référentiel complet des 35 indicateurs du But Quinquennal'],
+  historique:['Historique & Communication','Mémoire de la conquête et stratégie de communication'],
+  admin:['Administration','Comptes, sauvegarde et paramètres de la plateforme']
+};
+function setScope(s){
+  state.scope = s; state.zoneFilter = 'all';
+  const list = scopedZones();
+  if(!list.some(z=>z.id===state.entryZoneId)) state.entryZoneId = (list[0]||ZONES[0]).id;
+  if(!list.some(z=>z.id===selectedMapZoneId)) selectedMapZoneId = (list[0]||ZONES[0]).id;
+  persist(); syncScopeTabs(); initSelectors(); renderAll();
+  toast(s==='abidjan' ? '🏙️ Périmètre : Abidjan — ses zones' : s==='interieur' ? '🌴 Périmètre : Intérieur — les régions' : '🇨🇮 Périmètre : Église de Côte d’Ivoire','success');
+}
+function syncScopeTabs(){
+  const s = state.scope||'abidjan';
+  const a = ZONES.filter(z=>(z.scope||'abidjan')==='abidjan').length;
+  const i = ZONES.filter(z=>(z.scope||'abidjan')==='interieur').length;
+  const ca=document.getElementById('scopeCntAbidjan'); if(ca) ca.textContent = a+' zone'+(a>1?'s':'');
+  const ci=document.getElementById('scopeCntInterieur'); if(ci) ci.textContent = i+' région'+(i>1?'s':'');
+  const cc=document.getElementById('scopeCntCi'); if(cc) cc.textContent = (a+i)+' entités';
+  document.querySelectorAll('#scopeTabs button').forEach(b=> b.classList.toggle('active', b.dataset.scope===s));
+}
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  document.getElementById('pageTitle').textContent = TITLES[v][0];
+  document.getElementById('pageSub').textContent = TITLES[v][1] + ' · ' + scopeTitle();
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderAll();
+}
+document.querySelectorAll('#mainNav button').forEach(b=> b.addEventListener('click', ()=>showView(b.dataset.view)));
+
+/* ---------- Global selectors ---------- */
+function setYear(y){ state.selectedYear = Number(y); persist(); renderAll(); }
+function setZoneFilter(z){ state.zoneFilter = z; persist(); renderAll(); }
+
+/* ---------- Charts (SVG) ---------- */
+function lineChartSVG(indId){
+  const W=560,H=220,padL=52,padR=14,padT=16,padB=30;
+  const target = targetOf(indId);
+  const vals = YEARS.map(y=> totalFor(indId,y,'all'));
+  const maxV = Math.max(target, ...vals) * 1.08;
+  const x = i => padL + i*(W-padL-padR)/(YEARS.length-1);
+  const yv = v => H-padB - (v/maxV)*(H-padT-padB);
+  let grid='';
+  for(let g=0; g<=4; g++){ const v=maxV*g/4; const y=yv(v);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EEF2F7" stroke-width="1"/><text x="${padL-6}" y="${y+4}" font-size="9" fill="#94A3B8" text-anchor="end">${fmtCompact(v)}</text>`; }
+  const pts = vals.map((v,i)=>`${x(i)},${yv(v)}`).join(' ');
+  const dots = vals.map((v,i)=>`<circle cx="${x(i)}" cy="${yv(v)}" r="4.5" fill="#C9A227" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${yv(v)-9}" font-size="9.5" font-weight="700" fill="#0F2A44" text-anchor="middle">${fmtCompact(v)}</text><text x="${x(i)}" y="${H-10}" font-size="10" fill="#64748B" text-anchor="middle">${YEARS[i]}</text>`).join('');
+  const ty = yv(target);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:480px">${grid}
+    <line x1="${padL}" y1="${ty}" x2="${W-padR}" y2="${ty}" stroke="#0F2A44" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="${W-padR}" y="${ty-6}" font-size="9.5" font-weight="700" fill="#0F2A44" text-anchor="end">Objectif 2030 : ${fmtCompact(target)}</text>
+    <polyline points="${pts}" fill="none" stroke="#C9A227" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function barChartSVG(rows, colorFn){
+  const W=640, rowH=26, padL=150, padR=70, H=rows.length*rowH+16;
+  const maxV = Math.max(...rows.map(r=>r.value), 1);
+  const bw = W-padL-padR;
+  let s='';
+  rows.forEach((r,i)=>{
+    const y=8+i*rowH, w=Math.max(2, r.value/maxV*bw);
+    s += `<text x="${padL-8}" y="${y+13}" font-size="10.5" fill="#334155" text-anchor="end" font-weight="600">${esc(r.name.length>22? r.name.slice(0,22)+'…':r.name)}</text>
+      <rect x="${padL}" y="${y}" width="${w}" height="16" rx="4" fill="${colorFn(r)}"/>
+      <text x="${padL+w+6}" y="${y+13}" font-size="10.5" font-weight="700" fill="#0F2A44">${fmt(r.value)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px">${s}</svg>`;
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const year = state.selectedYear, zf = state.zoneFilter;
+  const scope = zf==='all' ? scopeTitle()+' ('+scopedZones().length+' entités)' : zoneById(zf).name;
+  // KPI: 4 indicateurs phares
+  const kpis = [
+    {ind:'disciples', icon:'👥', accent:'#C9A227'},
+    {ind:'assemblees', icon:'⛪', accent:'#2563EB'},
+    {ind:'localites', icon:'📍', accent:'#059669'},
+    {ind:'heures_priere', icon:'🙏', accent:'#7C3AED'}
+  ];
+  document.getElementById('kpiRow').innerHTML = kpis.map(k=>{
+    const ind = indById(k.ind), cur = totalFor(k.ind, year, zf), tgt = targetOf(k.ind), pct = tgt? cur/tgt*100:0;
+    const prev = totalFor(k.ind, year-1, zf);
+    const delta = cur - prev;
+    const dHtml = year===2025 ? '<div class="delta flat">Année de référence</div>'
+      : `<div class="delta ${delta>0?'up':delta<0?'down':'flat'}">${delta>0?'▲ +':delta<0?'▼ ':'— '}${fmt(Math.abs(delta))} vs ${year-1}</div>`;
+    return `<div class="card kpi" style="--accent:${k.accent}">
+      <div class="label">${k.icon} ${esc(ind.name)}</div>
+      <div class="value">${fmt(cur)}</div>
+      <div class="target">Objectif 2030 : <b>${fmt(tgt)} ${esc(ind.unit)}</b> · ${scope}</div>
+      <div class="progress"><div style="width:${Math.min(100,pct)}%;background:${progressColor(pct)}"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="pct">${pct.toFixed(1)}%</span>${dHtml}</div>
+    </div>`;
+  }).join('');
+
+  // Global ring
+  const gp = globalProgress(year, zf);
+  const C = 351.8;
+  document.getElementById('globalRing').style.strokeDashoffset = C - C*Math.min(100,gp)/100;
+  document.getElementById('globalPct').textContent = gp.toFixed(1)+'%';
+  const filled = INDICATORS.filter(i=> totalFor(i.id,year,zf)>0).length;
+  document.getElementById('globalDetail').innerHTML = `
+    <div class="zone-stat"><span>Périmètre</span><b>${esc(scope)}</b></div>
+    <div class="zone-stat"><span>Année</span><b>${year}</b></div>
+    <div class="zone-stat"><span>Indicateurs renseignés</span><b>${filled} / ${INDICATORS.length}</b></div>
+    <div class="zone-stat"><span>Entités ayant saisi en ${year}</span><b>${scopedZones().filter(z=> INDICATORS.some(i=> getVal(z.id,i.id,year)!=null)).length} / ${scopedZones().length}</b></div>
+    <div style="margin-top:10px">${statusPill(gp)}</div>`;
+
+  // Comparatif Abidjan vs Intérieur (mode CI uniquement)
+  const splitBox = document.getElementById('ciSplitBox');
+  if((state.scope||'abidjan')==='ci'){
+    const grp = (list)=>{
+      const n = list.length || 1;
+      const p = list.reduce((s,z)=>s+globalProgress(year,z.id),0)/n;
+      const disc = list.reduce((s,z)=>s+totalFor('disciples',year,z.id),0);
+      const filled = list.reduce((s,z)=>s+INDICATORS.filter(i=>getVal(z.id,i.id,year)!=null).length,0);
+      return {p, disc, filled, n};
+    };
+    const A = grp(ZONES.filter(z=>(z.scope||'abidjan')==='abidjan'));
+    const B = grp(ZONES.filter(z=>(z.scope||'abidjan')==='interieur'));
+    const card = (t, ic, g, clr)=>`<div class="card" style="border-top:5px solid ${clr}">
+      <h3>${ic} ${t}</h3><div class="desc">${g.n} entité(s)</div>
+      <div class="zone-stat"><span>Avancement moyen</span><b>${g.p.toFixed(1)}%</b></div>
+      <div class="progress" style="margin:4px 0 10px;height:14px"><div style="width:${Math.min(100,g.p)}%;background:${progressColor(g.p)}"></div></div>
+      <div class="zone-stat"><span>Disciples (${year})</span><b>${fmt(g.disc)}</b></div>
+      <div class="zone-stat"><span>Chiffres saisis</span><b>${g.filled} / ${g.n * INDICATORS.length}</b></div>
+    </div>`;
+    splitBox.innerHTML = `<div class="grid grid-2">${card('🏙️ Abidjan','🏙️',A,'#2563EB')}${card('🌴 Intérieur','🌴',B,'#059669')}</div>`;
+    splitBox.style.display = 'block';
+  } else { splitBox.style.display = 'none'; splitBox.innerHTML=''; }
+
+  // Line chart selector
+  const sel = document.getElementById('dashIndicator');
+  if(!sel.options.length){ sel.innerHTML = INDICATORS.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join(''); sel.value='disciples'; }
+  document.getElementById('dashLineChart').innerHTML = lineChartSVG(sel.value);
+
+  // Ranking
+  const ranking = scopedZones().map(z=>({z, p: globalProgress(year, z.id)})).sort((a,b)=>b.p-a.p);
+  document.getElementById('rankingBody').innerHTML = ranking.map((r,i)=>`
+    <tr style="cursor:pointer" onclick="openZone('${r.z.id}')">
+      <td><b>${i+1}</b></td>
+      <td><span class="dot" style="background:${r.z.color}"></span><b>${esc(r.z.name)}</b></td>
+      <td>${esc(r.z.resp)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="flex:1;margin:0"><div style="width:${r.p}%;background:${progressColor(r.p)}"></div></div><b>${r.p.toFixed(1)}%</b></div></td>
+      <td style="font-size:12px;color:var(--muted)">${esc(state.lastUpdated[r.z.id]||'—')}</td>
+    </tr>`).join('');
+
+  // Category progress
+  document.getElementById('catProgress').innerHTML = CATEGORIES.map(c=>{
+    const p = catProgress(c.id, year, zf);
+    const n = INDICATORS.filter(i=>i.cat===c.id).length;
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span><b>${c.icon} ${esc(c.name)}</b> <small style="color:var(--muted)">(${n} indicateurs)</small></span><b style="color:var(--navy)">${p.toFixed(1)}%</b></div>
+      <div class="progress" style="height:12px"><div style="width:${p}%;background:linear-gradient(90deg,var(--gold),var(--navy))"></div></div>
+    </div>`;
+  }).join('');
+
+  // Activity
+  document.getElementById('activityFeed').innerHTML = state.activity.slice(0,12).map(a=>`
+    <div class="activity-item"><div class="a-ico">📝</div><div><b>${esc(a.user)}</b> <span style="color:var(--muted)">(${esc(a.zone)})</span> ${esc(a.text)}<br><small>${esc(a.date)}</small></div></div>`).join('') || '<div class="empty">Aucune activité.</div>';
+
+  // Alerts + vigilance
+  const alerts=[];
+  const stale = scopedZones().filter(z=> !INDICATORS.some(i=> getVal(z.id,i.id,year)!=null));
+  if(stale.length) alerts.push(`<div class="alert alert-warn">⚠️ <span><b>${stale.length} zone(s)</b> n'ont pas encore saisi leurs chiffres pour <b>${year}</b> : ${stale.map(z=>esc(z.name)).join(', ')}. Pensez à relancer les responsables.</span></div>`);
+  const crit = INDICATORS.filter(i=> progressOf(i.id,year,zf)<20 && year>=2026);
+  if(crit.length) alerts.push(`<div class="alert alert-danger">🚨 <span><b>${crit.length} indicateur(s)</b> en dessous de 20% de l'objectif 2030 : ${crit.slice(0,4).map(i=>esc(i.name)).join(', ')}${crit.length>4?'…':''}</span></div>`);
+  if(!alerts.length) alerts.push(`<div class="alert alert-success">✅ <span>Toutes les zones ont saisi leurs chiffres pour <b>${year}</b>. Continuez ainsi — la régularité fait la force du suivi !</span></div>`);
+  document.getElementById('dashAlerts').innerHTML = alerts.join('');
+
+  const vig=[];
+  stale.forEach(z=> vig.push(`<div class="alert alert-warn">📍 <span><b>${esc(z.name)}</b> — aucune saisie pour ${year}. Responsable : ${esc(z.resp)} (${esc(z.contact)})</span></div>`));
+  crit.slice(0,5).forEach(i=> vig.push(`<div class="alert alert-danger">🎯 <span><b>${esc(i.name)}</b> : ${progressOf(i.id,year,zf).toFixed(1)}% de l'objectif (${fmt(totalFor(i.id,year,zf))} / ${fmt(targetOf(i.id))} ${esc(i.unit)})</span></div>`));
+  const best = ranking[0];
+  if(best) vig.push(`<div class="alert alert-success">🏆 <span><b>${esc(best.z.name)}</b> mène le classement avec <b>${best.p.toFixed(1)}%</b> d'avancement moyen. Félicitations à ${esc(best.z.resp)} !</span></div>`);
+  document.getElementById('vigilanceList').innerHTML = vig.join('') || '<div class="empty">Rien à signaler 🎉</div>';
+}
+
+/* ---------- SAISIE ---------- */
+function renderEntry(){
+  const u = currentUser();
+  const zoneSel = document.getElementById('entryZone');
+  const scopedForEntry = scopedZones();
+  zoneSel.innerHTML = scopedForEntry.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
+  if(u.role==='zone'){ zoneSel.value = u.zoneId; zoneSel.disabled = true; }
+  else { if(!scopedForEntry.some(z=>z.id===state.entryZoneId)) state.entryZoneId = (scopedForEntry[0]||ZONES[0]).id; zoneSel.value = state.entryZoneId; zoneSel.disabled = false; }
+  const yearSel = document.getElementById('entryYear');
+  yearSel.innerHTML = YEARS.map(y=>`<option value="${y}">${y}</option>`).join('');
+  yearSel.value = state.entryYear;
+  // cat tabs
+  const tabs = [{id:'all',name:'Tous'}, ...CATEGORIES];
+  document.getElementById('entryCatTabs').innerHTML = tabs.map(c=>`<button class="${state.entryCat===c.id?'active':''}" onclick="state.entryCat='${c.id}';persist();renderEntry()">${c.icon?c.icon+' ':''}${esc(c.name)}</button>`).join('');
+
+  const zoneId = zoneSel.value, year = Number(yearSel.value);
+  const editable = canEditZone(zoneId);
+  document.getElementById('saveEntryBtn').disabled = !editable;
+  const z = zoneById(zoneId);
+  document.getElementById('entryMeta').innerHTML = editable
+    ? `✍️ Vous saisissez en tant que <b>${esc(u.name)}</b> pour la zone <b>${esc(z.name)}</b> — année <b>${year}</b>. Responsable officiel : ${esc(z.resp)} · ${esc(z.contact)}`
+    : `👁️ Mode lecture seule : vous ne pouvez saisir que pour votre propre zone. Connectez-vous avec le profil « ${esc(z.resp)} » pour modifier ces chiffres.`;
+  const q = (document.getElementById('entrySearch').value||'').toLowerCase();
+  let html='', filled=0, total=0;
+  CATEGORIES.forEach(cat=>{
+    if(state.entryCat!=='all' && state.entryCat!==cat.id) return;
+    const inds = INDICATORS.filter(i=> i.cat===cat.id && i.name.toLowerCase().includes(q));
+    if(!inds.length) return;
+    html += `<tr class="cat-head"><td colspan="5">${cat.icon} ${esc(cat.name)} <small>— ${inds.length} indicateur(s)</small></td></tr>`;
+    inds.forEach(ind=>{
+      total++;
+      const v = getVal(zoneId, ind.id, year);
+      if(v!=null) filled++;
+      const _zt = zoneTargetOf(zoneId, ind.id); const pct = _zt? Math.min(100,(v||0)/_zt*100):0;
+      html += `<tr>
+        <td><b>${esc(ind.name)}</b></td>
+        <td style="color:var(--muted)">${fmt(zoneTargetOf(zoneId, ind.id))}</td>
+        <td><input type="number" min="0" step="any" id="in_${ind.id}" value="${v==null?'':v}" placeholder="0" ${editable?'':'disabled'}></td>
+        <td style="color:var(--muted)">${esc(ind.unit)}</td>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="flex:1;margin:0"><div style="width:${pct}%;background:${progressColor(pct)}"></div></div><span class="pct">${pct.toFixed(0)}%</span></div></td>
+      </tr>`;
+    });
+  });
+  document.getElementById('entryBody').innerHTML = html || '<tr><td colspan="5" class="empty">Aucun indicateur ne correspond à la recherche.</td></tr>';
+  const pctDone = total? filled/total*100 : 0;
+  document.getElementById('entryProgressBar').style.width = pctDone+'%';
+  document.getElementById('entryProgressLabel').textContent = `${filled} / ${total} indicateurs renseignés (${pctDone.toFixed(0)}%)`;
+}
+function saveEntry(){
+  const zoneId = document.getElementById('entryZone').value;
+  const year = Number(document.getElementById('entryYear').value);
+  if(!canEditZone(zoneId)){ toast('⛔ Vous ne pouvez pas modifier les chiffres d\'une autre zone.','error'); return; }
+  if(!state.data[zoneId]) state.data[zoneId]={};
+  let count=0;
+  INDICATORS.forEach(ind=>{
+    const el = document.getElementById('in_'+ind.id);
+    if(!el) return;
+    const raw = el.value.trim();
+    if(raw===''){ if(state.data[zoneId][ind.id]) delete state.data[zoneId][ind.id][year]; return; }
+    const val = Number(raw);
+    if(isNaN(val) || val<0){ toast(`Valeur invalide pour « ${ind.name} »`,'error'); return; }
+    if(!state.data[zoneId][ind.id]) state.data[zoneId][ind.id]={};
+    state.data[zoneId][ind.id][year]=val; count++;
+  });
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) + ', ' + now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  state.lastUpdated[zoneId] = dateStr;
+  state.activity.unshift({user: currentUser().name, zone: zoneById(zoneId).name, text:`a saisi les chiffres ${year} (${count} indicateur(s))`, date: dateStr});
+  state.activity = state.activity.slice(0,60);
+  persist();
+  if(sbConfigured()) sbInsertActivity('a saisi les chiffres '+year+' ('+count+' indicateur(s))', zoneById(zoneId).name);
+  toast(`✅ Chiffres enregistrés pour ${zoneById(zoneId).name} (${year}) — merci ${currentUser().name} !`,'success');
+  renderEntry(); renderDashboard();
+}
+
+function regionGridHTML(list){
+  const year=state.selectedYear;
+  return '<div class="grid grid-3" style="gap:10px;padding:4px">'+list.map(z=>{
+    const p=globalProgress(year,z.id); const disc=totalFor('disciples',year,z.id);
+    const sel = z.id===selectedMapZoneId ? 'border:2px solid var(--gold);box-shadow:0 2px 10px rgba(201,162,39,.45)' : '';
+    return `<div class="card" style="padding:11px;border-top:4px solid ${z.color};cursor:pointer;${sel}" onclick="selectMapZone('${z.id}')">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><span class="dot" style="background:${z.color}"></span><b style="font-size:12px;color:var(--navy)">${esc(z.name)}</b></div>
+      ${z.capital?`<div style="font-size:10.5px;color:var(--muted);margin-bottom:6px">Chef-lieu : ${esc(z.capital)}</div>`:'<div style="height:8px;margin-bottom:6px"></div>'}
+      <div class="progress" style="margin:4px 0"><div style="width:${p}%;background:${progressColor(p)}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>${p.toFixed(1)}%</span><span>${fmt(disc)} disciples</span></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+/* ---------- ZONES ---------- */
+function renderZones(){
+  const q = (document.getElementById('zoneSearch').value||'').toLowerCase();
+  const year = state.selectedYear;
+  const list = scopedZones().filter(z=> z.name.toLowerCase().includes(q) || z.resp.toLowerCase().includes(q) || (z.capital||'').toLowerCase().includes(q));
+  document.getElementById('zoneCountLabel').textContent = `${list.length} entité(s) affichée(s) sur ${scopedZones().length} (${scopeTitle()})`;
+  document.getElementById('zoneGrid').innerHTML = list.map(z=>{
+    const p = globalProgress(year, z.id);
+    const filled = INDICATORS.filter(i=> getVal(z.id,i.id,year)!=null).length;
+    const disciples = totalFor('disciples', year, z.id);
+    const assemblees = totalFor('assemblees', year, z.id);
+    const initials = z.name.split(/[- ]+/).map(w=>w[0]).slice(0,2).join('');
+    return `<div class="card zone-card" onclick="openZone('${z.id}')">
+      <div class="zhead"><div class="zcolor" style="background:${z.color}">${initials}</div>
+        <div><h4>${esc(z.name)}</h4><div class="resp">👤 ${esc(z.resp)} · ${esc(z.contact)}</div></div></div>
+      <div class="zone-stat"><span>Avancement moyen 2030</span><b>${p.toFixed(1)}%</b></div>
+      <div class="progress" style="margin:4px 0 8px"><div style="width:${p}%;background:${progressColor(p)}"></div></div>
+      <div class="zone-stat"><span>Disciples (${year})</span><b>${fmt(disciples)}</b></div>
+      <div class="zone-stat"><span>Assemblées (${year})</span><b>${fmt(assemblees)}</b></div>
+      <div class="zone-stat"><span>Indicateurs saisis</span><b>${filled} / ${INDICATORS.length}</b></div>
+      <div class="zone-stat" style="border:none"><span>Dernière saisie</span><b style="font-size:11px">${esc(state.lastUpdated[z.id]||'—')}</b></div>
+    </div>`;
+  }).join('') || '<div class="empty">Aucune zone trouvée.</div>';
+}
+function openZone(zoneId){
+  const z = zoneById(zoneId), year = state.selectedYear;
+  const p = globalProgress(year, zoneId);
+  const rows = INDICATORS.map(ind=>{
+    const v = getVal(zoneId, ind.id, year);
+    const _zt = zoneTargetOf(zoneId, ind.id); const pct = _zt? Math.min(100,(v||0)/_zt*100):0;
+    return `<tr><td>${esc(ind.name)}</td><td><b>${v==null?'—':fmt(v)}</b></td><td style="color:var(--muted)">${fmt(zoneTargetOf(zoneId, ind.id))}</td><td><div style="display:flex;align-items:center;gap:7px"><div class="progress" style="flex:1;margin:0"><div style="width:${pct}%;background:${progressColor(pct)}"></div></div><span class="pct">${pct.toFixed(0)}%</span></div></td></tr>`;
+  }).join('');
+  const evolution = YEARS.map(y=>({y, v: totalFor('disciples', y, zoneId)}));
+  document.getElementById('drawerContent').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+      <div class="zcolor" style="width:52px;height:52px;border-radius:14px;background:${z.color};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px">${z.name.split(/[- ]+/).map(w=>w[0]).slice(0,2).join('')}</div>
+      <div><h3 style="margin:0">${esc(z.name)}</h3><div style="font-size:12px;color:var(--muted)">👤 ${esc(z.resp)} · 📞 ${esc(z.contact)}</div></div>
+    </div>
+    <div class="alert ${p>=45?'alert-success':p>=20?'alert-warn':'alert-danger'}">🎯 Avancement moyen vers 2030 : <b>${p.toFixed(1)}%</b> — ${statusPill(p)}</div>
+    <h4 style="color:var(--navy);margin:14px 0 6px;font-size:13px">📈 Disciples — évolution</h4>
+    <div class="chart-box">${barChartSVG(evolution.map(e=>({name:String(e.y), value:e.v})), ()=>z.color)}</div>
+    <h4 style="color:var(--navy);margin:16px 0 6px;font-size:13px">📋 Détail des indicateurs (${year})</h4>
+    <div class="table-wrap" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>Indicateur</th><th>Valeur</th><th>Objectif</th><th>Avancement</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:14px" onclick="closeDrawer();state.entryZoneId='${z.id}';state.entryYear=${year};persist();showView('saisie')">✍️ Saisir les chiffres de cette zone</button>`;
+  document.getElementById('zoneDrawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+function closeDrawer(){ document.getElementById('zoneDrawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('open'); }
+
+/* ---------- COMPARAISON ---------- */
+let cmpSort = {key:'value', dir:-1};
+function sortCmp(key){ cmpSort.dir = cmpSort.key===key ? -cmpSort.dir : -1; cmpSort.key=key; renderComparison(); }
+function renderComparison(){
+  const sel = document.getElementById('cmpIndicator');
+  if(!sel.options.length){ sel.innerHTML = INDICATORS.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join(''); sel.value='disciples'; }
+  const indId = sel.value, year = state.selectedYear, ind = indById(indId);
+  document.getElementById('cmpYearLabel').textContent = year;
+  const rows = scopedZones().map(z=>{
+    const v = totalFor(indId, year, z.id);
+    const tot = totalFor(indId, year, 'all');
+    return {zone:z, name:z.name, value:v, share: tot? v/tot*100:0, progress: zoneTargetOf(z.id, indId)? v/zoneTargetOf(z.id, indId)*100:0};
+  });
+  const sorted = [...rows].sort((a,b)=> (a[cmpSort.key] > b[cmpSort.key] ? 1 : -1) * cmpSort.dir * -1);
+  const byValue = [...rows].sort((a,b)=>b.value-a.value);
+  const tot = totalFor(indId, year, 'all');
+  document.getElementById('cmpSummary').innerHTML = `Total (${scopeTitle()}) : <b>${fmt(tot)} ${esc(ind.unit)}</b> · Objectif Église d&#39;Abidjan : <b>${fmt(churchTargetOf(indId))}</b> · Zone leader : <b>${esc(byValue[0].name)}</b> (${fmt(byValue[0].value)})`;
+  const mode = document.getElementById('cmpMode').value;
+  document.getElementById('cmpChart').style.display = mode==='bar' ? 'block':'none';
+  if(mode==='bar') document.getElementById('cmpChart').innerHTML = barChartSVG(byValue.map(r=>({name:r.name, value:r.value})), r=> zoneById(ZONES.find(z=>z.name===r.name).id).color);
+  document.getElementById('cmpBody').innerHTML = sorted.map(r=>`
+    <tr><td><span class="dot" style="background:${r.zone.color}"></span><b>${esc(r.name)}</b></td>
+    <td><b>${fmt(r.value)}</b></td><td>${r.share.toFixed(1)}%</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="flex:1;margin:0"><div style="width:${Math.min(100,r.progress)}%;background:${progressColor(r.progress)}"></div></div><span class="pct">${r.progress.toFixed(1)}%</span></div></td>
+    <td><div style="width:110px;height:10px;background:#E8EDF3;border-radius:6px;overflow:hidden"><div style="width:${tot? r.value/tot*100:0}%;height:100%;background:${r.zone.color}"></div></div></td></tr>`).join('');
+}
+
+function dateStrNow(){ const n=new Date(); return n.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) + ', ' + n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+function renderZoneTargets(){
+  const sel = document.getElementById('ztZone'); if(!sel) return;
+  const curVal = sel.value;
+  sel.innerHTML = '<optgroup label="🏙️ Abidjan">'+ZONES.filter(z=>(z.scope||'abidjan')==='abidjan').map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')+'</optgroup>'
+    + '<optgroup label="🌴 Intérieur">'+ZONES.filter(z=>(z.scope||'abidjan')==='interieur').map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')+'</optgroup>';
+  if(curVal && ZONES.find(z=>z.id===curVal)) sel.value = curVal;
+  const zid = sel.value || ZONES[0].id, year = state.selectedYear;
+  const yEl=document.getElementById('ztYear'); if(yEl) yEl.textContent='Réel '+year;
+  const cEl=document.getElementById('ztCount'); if(cEl) cEl.textContent=ZONES.length;
+  const _admin=isAdmin();
+  const _lb=document.getElementById('ztLockBar');
+  if(_lb){ _lb.style.display = _admin? 'none':'flex';
+    if(!_admin){ const _lt=document.getElementById('ztLockText'); if(_lt) _lt.textContent='Connecté en tant que « '+currentUser().name+' » ('+currentUser().roleLabel+') — la modification des objectifs est réservée à la Coordination Nationale.'; }
+  }
+  ['ztFillBtn','ztCopyBtn','ztSyncBtn'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = _admin? 'inline-flex':'none'; });
+  let html='', zsum=0;
+  CATEGORIES.forEach(cat=>{
+    const inds = INDICATORS.filter(i=>i.cat===cat.id); if(!inds.length) return;
+    html += `<tr class="cat-head"><td colspan="6">${cat.icon} ${esc(cat.name)}</td></tr>`;
+    inds.forEach(ind=>{
+      const t = zoneTargetOf(zid, ind.id); zsum += t;
+      const cur = totalFor(ind.id, year, zid);
+      const pct = t? Math.min(100, cur/t*100):0;
+      const cell = isAdmin()
+        ? `<input type="number" min="0" step="1" value="${t}" style="width:110px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;text-align:right" onchange="setZoneTarget('${zid}','${ind.id}',this.value)">`
+        : `<b>${fmt(t)}</b>`;
+      html += `<tr><td><b>${esc(ind.name)}</b></td><td style="color:var(--muted)">${esc(ind.unit)}</td><td>${cell}</td><td>${fmt(churchTargetOf(ind.id))}</td><td>${fmt(cur)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="flex:1;margin:0"><div style="width:${pct}%;background:${progressColor(pct)}"></div></div><span class="pct">${pct.toFixed(0)}%</span></div></td></tr>`;
+    });
+  });
+  document.getElementById('ztBody').innerHTML = html;
+  const church = INDICATORS.reduce((s,i)=>s+churchTargetOf(i.id),0);
+  document.getElementById('ztSummary').innerHTML = `Objectifs de <b>${esc(zoneById(zid).name)}</b> : <b>${fmt(zsum)}</b> unités au total &nbsp;·&nbsp; Cumul des ${ZONES.length} entités = <b>Église de Côte d\'Ivoire : ${fmt(church)}</b> unités`;
+}
+function setZoneTarget(zoneId, indId, val){
+  const v = Number(val);
+  if(isNaN(v)||v<0){ toast('Objectif invalide.','error'); renderZoneTargets(); return; }
+  if(!state.zoneTargets[zoneId]) state.zoneTargets[zoneId]={};
+  state.zoneTargets[zoneId][indId]=v;
+  state.activity.unshift({user:currentUser().name, zone:zoneById(zoneId).name, text:`a ajusté l'objectif 2030 « ${indById(indId).name} » à ${fmt(v)}`, date:dateStrNow()});
+  persist(); renderZoneTargets(); renderDashboard(); renderZones(); renderComparison(); renderMap();
+}
+function ztFillEqual(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const sel=document.getElementById('ztZone'); const zid=sel.value || ZONES[0].id;
+  if(!state.zoneTargets[zid]) state.zoneTargets[zid]={};
+  INDICATORS.forEach(ind=>{ const base=state.targets[ind.id] ?? ind.target; state.zoneTargets[zid][ind.id]=Math.max(1, Math.round(base/ZONES.length)); });
+  persist(); renderZoneTargets(); toast('⚖️ Objectifs répartis également pour '+zoneById(zid).name,'success');
+}
+function ztCopyToAll(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const sel=document.getElementById('ztZone'); const src=sel.value || ZONES[0].id;
+  const srcTargets = Object.assign({}, state.zoneTargets[src]||{});
+  ZONES.forEach(z=>{ state.zoneTargets[z.id]=Object.assign({}, srcTargets); });
+  persist(); renderZoneTargets(); toast('📋 Objectifs de '+zoneById(src).name+' copiés vers toutes les zones.','success');
+}
+
+/* ---------- INDICATEURS ---------- */
+function renderIndicators(){
+  const tabs = [{id:'all',name:'Tous'}, ...CATEGORIES];
+  document.getElementById('indCatTabs').innerHTML = tabs.map(c=>`<button class="${state.indCat===c.id?'active':''}" onclick="state.indCat='${c.id}';persist();renderIndicators()">${c.icon?c.icon+' ':''}${esc(c.name)}</button>`).join('');
+  const q = (document.getElementById('indSearch').value||'').toLowerCase();
+  const year = state.selectedYear;
+  document.getElementById('indColYear').textContent = 'Total '+year;
+  const _sc=document.getElementById('indColSum'); if(_sc) _sc.textContent = 'Σ zones (= '+scopeTitle()+')';
+  let html='';
+  CATEGORIES.forEach(cat=>{
+    if(state.indCat!=='all' && state.indCat!==cat.id) return;
+    const inds = INDICATORS.filter(i=> i.cat===cat.id && i.name.toLowerCase().includes(q));
+    if(!inds.length) return;
+    html += `<tr class="cat-head"><td colspan="8">${cat.icon} ${esc(cat.name)}</td></tr>`;
+    inds.forEach(ind=>{
+      const cur = totalFor(ind.id, year, 'all'), base = state.targets[ind.id] ?? ind.target, church = targetOf(ind.id), pct = church? cur/church*100:0;
+      html += `<tr>
+        <td><b>${esc(ind.name)}</b></td><td style="color:var(--muted)">${esc(ind.unit)}</td>
+        <td>${isAdmin()? `<input type="number" min="0" value="${base}" style="width:120px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;text-align:right" onchange="editTarget('${ind.id}', this.value)">` : `<b>${fmt(base)}</b>`}</td>
+        <td><b>${fmt(church)}</b></td>
+        <td><b>${fmt(cur)}</b></td>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="flex:1;margin:0"><div style="width:${Math.min(100,pct)}%;background:${progressColor(pct)}"></div></div><span class="pct">${pct.toFixed(1)}%</span></div></td>
+        <td>${statusPill(pct)}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="state.entryCat='${cat.id}';persist();showView('saisie')">Saisir</button></td>
+      </tr>`;
+    });
+  });
+  document.getElementById('indBody').innerHTML = html || '<tr><td colspan="8" class="empty">Aucun indicateur trouvé.</td></tr>';
+}
+function editTarget(indId, val){
+  const v = Number(val);
+  if(isNaN(v)||v<0){ toast('Objectif invalide.','error'); return; }
+  state.targets[indId]=v; persist();
+  const now = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+  state.activity.unshift({user:currentUser().name, zone:'National', text:`a ajusté l'objectif 2030 de « ${indById(indId).name} » à ${fmt(v)}`, date:now});
+  persist();
+  toast(`🎯 Objectif 2030 mis à jour : ${indById(indId).name} = ${fmt(v)}`,'success');
+  renderIndicators(); renderDashboard();
+}
+
+/* ---------- HISTORIQUE & COMMUNICATION ---------- */
+function renderHistorique(){
+  document.getElementById('timelineBox').innerHTML = state.timeline.map(t=>`<div class="tl-item"><div class="year">${esc(t.year)}</div><p>${esc(t.text)}</p></div>`).join('');
+  document.getElementById('commsList').innerHTML = state.comms.map(c=>`
+    <div class="alert alert-info" style="display:block">📢 <b>${esc(c.author)}</b> <small style="opacity:.75">· ${esc(c.date)}</small><div style="margin-top:4px">${esc(c.text)}</div></div>`).join('');
+  const year = state.selectedYear;
+  const rows = scopedZones().map(z=>({z, v: totalFor('enroles', year, z.id)})).sort((a,b)=>b.v-a.v);
+  const tot = totalFor('enroles', year, 'all');
+  document.getElementById('enrolSummary').innerHTML = `<div class="zone-stat"><span>Total enrôlé (${year}) — ${scopeTitle()}</span><b>${fmt(tot)} personnes</b></div><div class="zone-stat"><span>Objectif 2030</span><b>${fmt(targetOf('enroles'))} personnes</b></div><div class="zone-stat"><span>Avancement</span><b>${(tot/targetOf('enroles')*100).toFixed(1)}%</b></div>`;
+  document.getElementById('enrolBody').innerHTML = rows.map(r=>`<tr><td><span class="dot" style="background:${r.z.color}"></span>${esc(r.z.name)}</td><td><b>${fmt(r.v)}</b></td><td>${tot? (r.v/tot*100).toFixed(1):'0.0'}%</td></tr>`).join('');
+}
+function addTimeline(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const y = document.getElementById('tlYear').value.trim(), t = document.getElementById('tlText').value.trim();
+  if(!y||!t){ toast('Renseignez l\'année et la description.','error'); return; }
+  state.timeline.push({year:y, text:t}); persist(); if(sbConfigured()) sbInsertTimeline(y,t); renderHistorique();
+  toast('📜 Jalon ajouté à l\'histoire de la conquête.','success');
+}
+function addComm(){
+  const t = document.getElementById('commText').value.trim();
+  if(!t){ toast('Écrivez d\'abord votre message.','error'); return; }
+  const u = currentUser();
+  const author = u.role==='zone' ? 'Zone de '+zoneById(u.zoneId).name : u.name;
+  const date = new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  state.comms.unshift({author, date, text:t}); persist(); if(sbConfigured()) sbInsertComm(author,date,t); renderHistorique();
+  document.getElementById('commText').value='';
+  toast('📢 Communication publiée.','success');
+}
+
+function addZone(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const nName=document.getElementById('newZoneName'), nResp=document.getElementById('newZoneResp'), nContact=document.getElementById('newZoneContact'), nColor=document.getElementById('newZoneColor');
+  const name=(nName.value||'').trim().toUpperCase(), resp=(nResp.value||'').trim(), contact=(nContact.value||'').trim(), color=nColor.value||'#0E7490';
+  const scope=(document.getElementById('newZoneScope').value||'abidjan');
+  const region=(document.getElementById('newZoneRegion').value||'').trim();
+  if(name.length<2 || resp.length<2){ toast('Renseignez au moins le nom de la zone et le responsable.','error'); return; }
+  let id=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'').slice(0,22)||'zone';
+  let base=id, k=2; while(ZONES.find(z=>z.id===id)){ id=base+'-'+k; k++; }
+  const zone={id, name, color, resp, contact, scope, ...(region?{region}:{}), pos:{x:60, y:150+((ZONES.length*53)%280), w:150, h:54}};
+  state.customZones.push(zone);
+  ZONES.push({id, name, color, resp, contact, scope, ...(region?{region}:{})});
+  USERS.push({id:'u_'+id, name:resp, role:'zone', roleLabel:'Responsable de zone', zoneId:id});
+  ZONE_POS[id]=zone.pos;
+  state.data[id]={}; state.lastUpdated[id]='—';
+  state.zoneTargets[id]={}; INDICATORS.forEach(ind=>{ const b=state.targets[ind.id] ?? ind.target; state.zoneTargets[id][ind.id]=Math.max(0, Math.round(b/Math.max(1,ZONES.length))); });
+  if(!state.passwords) state.passwords={};
+  state.passwords['u_'+id]=hashPw('cmci2030');
+  state.activity.unshift({user:currentUser().name, zone:name, text:'a ajouté la zone « '+name+' » à la plateforme', date:dateStrNow()});
+  persist(); pushToSupabase();
+  renderLogin(); initSelectors();
+  renderAll();
+  nName.value=''; nResp.value=''; nContact.value='';
+  toast('✅ '+(scope==='interieur'?'Région/Département':'Zone')+' « '+name+' » créée ('+(scope==='interieur'?'Intérieur':'Abidjan')+') — mot de passe : cmci2030 (à changer).','success');
+}
+function deleteCustomZone(id){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  const zd = state.data[id]||{};
+  const has = Object.values(zd).some(ind=> Object.values(ind||{}).some(v=>v!=null));
+  if(has){ toast('⛔ Impossible : des données ont déjà été saisies pour cette zone.','error'); return; }
+  const z=zoneById(id);
+  if(!confirm('Supprimer la zone « '+(z?z.name:id)+' » ?')) return;
+  state.customZones = state.customZones.filter(x=>x.id!==id);
+  const i=ZONES.findIndex(x=>x.id===id); if(i>=0) ZONES.splice(i,1);
+  const ui=USERS.findIndex(x=>x.zoneId===id); if(ui>=0) USERS.splice(ui,1);
+  delete ZONE_POS[id]; delete state.data[id]; delete state.zoneTargets[id]; if(state.passwords) delete state.passwords['u_'+id]; delete state.lastUpdated[id];
+  persist();
+  if(sbConfigured()){
+    ['zone_targets','entries','zones'].forEach(t=>{
+      try{ fetch(sbBase()+'/rest/v1/'+t+(t==='zones'?'?id=eq.'+id:'?zone_id=eq.'+id), {method:'DELETE', headers:sbHeaders()}); }catch(e){}
+    });
+  }
+  renderLogin(); initSelectors();
+  renderAll();
+  toast('🗑️ Zone supprimée.','success');
+}
+function renderCustomZonesList(){
+  const el=document.getElementById('customZonesList'); if(!el) return;
+  if(!state.customZones.length){ el.innerHTML='<div style="font-size:12px;color:var(--muted)">Aucune zone personnalisée pour le moment.</div>'; return; }
+  el.innerHTML = '<div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px">Zones personnalisées ('+state.customZones.length+')</div>' + state.customZones.map(z=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px"><span class="dot" style="background:${esc(z.color)}"></span><div style="flex:1"><b style="font-size:13px">${esc(z.name)}</b><br><small style="color:var(--muted)">${esc(z.resp)}${z.contact?' · '+esc(z.contact):''}</small></div><button class="btn btn-outline btn-sm" title="Supprimer (uniquement si vide)" onclick="deleteCustomZone('${z.id}')">🗑️</button></div>`).join('');
+}
+
+/* ---------- Responsables des zones & régions ---------- */
+function renderZoneResponsibles(){
+  const el=document.getElementById('zoneResponsiblesBody'); if(!el) return;
+  const scopeF=(document.getElementById('respScopeFilter')||{}).value||'all';
+  const q=((document.getElementById('respSearch')||{}).value||'').toLowerCase().trim();
+  const list=ZONES.filter(z=>(scopeF==='all'||(z.scope||'abidjan')===scopeF)&&(!q||z.name.toLowerCase().includes(q)||String(z.resp||'').toLowerCase().includes(q)||String(z.contact||'').toLowerCase().includes(q)));
+  el.innerHTML = list.length ? list.map(z=>`<tr>
+      <td><span class="dot" style="background:${esc(z.color)}"></span><b style="font-size:12px">${esc(z.name)}</b>${z.region?'<br><small style="color:var(--muted)">région : '+esc(z.region)+'</small>':''}</td>
+      <td><input id="resp_${esc(z.id)}" value="${esc(z.resp||'')}" autocomplete="off" style="width:155px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px"></td>
+      <td><input id="contact_${esc(z.id)}" value="${esc(z.contact||'')}" placeholder="+225 …" autocomplete="off" style="width:155px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px"></td>
+      <td><button class="btn btn-navy btn-sm" title="Enregistrer cette ligne" onclick="saveZoneProfile('${esc(z.id)}')">💾</button></td>
+    </tr>`).join('')
+    : '<tr><td colspan="4" style="color:var(--muted);font-size:12px;text-align:center;padding:14px">Aucune entité ne correspond à ce filtre.</td></tr>';
+}
+function saveZoneProfile(id){
+  const z=zoneById(id); if(!z){ toast('⛔ Entité introuvable.','error'); return; }
+  const nameEl=document.getElementById('resp_'+id), contactEl=document.getElementById('contact_'+id);
+  const resp=((nameEl&&nameEl.value)||'').trim(), contact=((contactEl&&contactEl.value)||'').trim();
+  if(!resp){ toast('⚠️ Le nom du responsable ne peut pas être vide.','error'); if(nameEl) nameEl.focus(); return; }
+  z.resp=resp; z.contact=contact;
+  state.zoneProfiles=state.zoneProfiles||{}; state.zoneProfiles[id]={resp:resp, contact:contact};
+  const cz=state.customZones.find(x=>x.id===id); if(cz){ cz.resp=resp; cz.contact=contact; }
+  const u=USERS.find(x=>x.role==='zone' && x.zoneId===id);
+  if(u){ u.name=(resp && resp!=='À désigner')?resp:('Responsable '+z.name); u.roleLabel=(z.scope||'abidjan')==='interieur'?'Responsable de région — Intérieur':'Responsable de zone'; }
+  persist();
+  renderUsersTable();
+  toast('💾 '+z.name+' — responsable enregistré : '+resp,'success');
+}
+
+/* ---------- ADMIN ---------- */
+function renderUsersTable(){
+  document.getElementById('usersBody').innerHTML = USERS.map(u=>{
+    const z = u.zoneId? zoneById(u.zoneId):null;
+    return `<tr>
+      <td><b>${esc(u.name)}</b>${u.id===state.currentUserId?' <span class="pill pill-gold">vous</span>':''}</td>
+      <td><span class="pill ${u.role==='admin'?'pill-blue':u.role==='zone'?'pill-green':'pill-grey'}">${esc(u.roleLabel)}</span></td>
+      <td>${z? `<span class="dot" style="background:${z.color}"></span>${esc(z.name)}`:'National'}</td>
+      <td>${isAdmin()? `<div style="display:flex;gap:6px"><input type="password" id="pw_${u.id}" placeholder="Nouveau…" style="width:105px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px"><button class="btn btn-outline btn-sm" onclick="changePw('${u.id}')">OK</button></div>`:'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+      <td>${u.id!==state.currentUserId? `<button class="btn btn-outline btn-sm" onclick="askPassword('${u.id}')">Se connecter</button>`:'<span style="color:var(--muted);font-size:12px">Actif</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+function renderAdmin(){
+  renderUsersTable();
+  renderZoneResponsibles();
+  const _sbU=document.getElementById('sbUrl'); if(_sbU) _sbU.value=(state.supabase&&state.supabase.url)||'';
+  const _sbK=document.getElementById('sbKey'); if(_sbK) _sbK.value=(state.supabase&&state.supabase.anonKey)||'';
+  updateSbStatus();
+  document.getElementById('footerMeta').textContent = `Dernière sauvegarde locale : ${new Date().toLocaleString('fr-FR')}`;
+  renderCustomZonesList();
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cmci-but-quinquennal-sauvegarde.json'; a.click();
+  toast('💾 Sauvegarde JSON téléchargée.','success');
+}
+function importJSON(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const s=JSON.parse(r.result); if(!s.data) throw new Error('format'); state=s; persist(); initSelectors(); renderAll(); toast('✅ Données importées avec succès.','success'); }catch(e){ toast('❌ Fichier invalide.','error'); } };
+  r.readAsText(f);
+}
+function exportCSV(){
+  const year = state.selectedYear;
+  let csv = 'Perimetre;Zone;Indicateur;Categorie;Unite;Valeur '+year+';Objectif 2030 (zone);Avancement %\n';
+  scopedZones().forEach(z=> INDICATORS.forEach(ind=>{
+    const v = getVal(z.id, ind.id, year);
+    const pct = zoneTargetOf(z.id, ind.id)? ((v||0)/zoneTargetOf(z.id, ind.id)*100).toFixed(1):'';
+    csv += `${scopeTitle()};${z.name};${ind.name};${CATEGORIES.find(c=>c.id===ind.cat).name};${ind.unit};${v==null?'':v};${zoneTargetOf(z.id, ind.id)};${pct}\n`;
+  }));
+  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`cmci-but-quinquennal-${year}.csv`; a.click();
+  toast('⬇️ Export CSV téléchargé (compatible Excel).','success');
+}
+function resetData(){
+  if(!confirm('Réinitialiser toutes les données et restaurer la démonstration ? Cette action est irréversible.')) return;
+  state = defaultState(); persist(); initSelectors(); renderAll();
+  toast('🗑️ Données réinitialisées.','success');
+}
+
+/* ---------- LOGIN / PROFILS ---------- */
+function renderLogin(){
+  const groups = {admin:[], abidjan:[], interieur:[], obs:[]};
+  USERS.forEach(u=>{
+    if(u.role==='admin') groups.admin.push(u);
+    else if(u.role==='observer') groups.obs.push(u);
+    else { const z=zoneById(u.zoneId); ((z && (z.scope||'abidjan')==='interieur') ? groups.interieur : groups.abidjan).push(u); }
+  });
+  const btn = (u)=>{
+    const z = u.zoneId? zoneById(u.zoneId):null;
+    const initials = u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const search = (u.name+' '+(z?z.name:'')+' '+u.roleLabel).toLowerCase().replace(/"/g,'&quot;');
+    return `<button class="login-btn" data-search="${search}" onclick="askPassword('${u.id}')" style="display:flex;align-items:center;gap:12px;padding:11px 13px;border:1.5px solid var(--border);border-radius:12px;background:#fff;text-align:left;transition:.2s" onmouseover="this.style.borderColor='var(--gold)';this.style.background='#FFFBEB'" onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+      <span style="width:38px;height:38px;border-radius:50%;background:${z?z.color:'linear-gradient(135deg,var(--gold),#F59E0B)'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0">${initials}</span>
+      <span style="flex:1"><b style="font-size:14px;color:var(--navy)">${esc(u.name)}</b><br><small style="color:var(--muted)">${esc(u.roleLabel)}${z?' — '+esc(z.name):''}</small></span>
+      <span style="color:var(--gold);font-weight:800">→</span>
+    </button>`;
+  };
+  const heading = (t)=>`<div style="font-size:10.5px;font-weight:800;color:var(--muted);margin:6px 2px 0;text-transform:uppercase;letter-spacing:.6px">${t}</div>`;
+  document.getElementById('loginList').innerHTML =
+    heading('🏛️ Administration') + groups.admin.map(btn).join('') +
+    heading('🏙️ Zones d’Abidjan ('+groups.abidjan.length+')') + groups.abidjan.map(btn).join('') +
+    heading('🌴 Intérieur ('+groups.interieur.length+' entités)') + groups.interieur.map(btn).join('') +
+    heading('👁️ Observateur') + groups.obs.map(btn).join('');
+}
+function filterLoginList(q){
+  q=(q||'').toLowerCase().trim();
+  document.querySelectorAll('#loginList .login-btn').forEach(b=>{ b.style.display = (!q || (b.dataset.search||'').includes(q)) ? 'flex' : 'none'; });
+}
+let _pendingUserId=null;
+function askPassword(userId){
+  _pendingUserId=userId;
+  const u=USERS.find(x=>x.id===userId);
+  document.getElementById('pwWho').textContent=u.name;
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwError').style.display='none';
+  document.getElementById('pwForm').style.display='block';
+  document.getElementById('loginList').style.display='none';
+  setTimeout(()=>document.getElementById('pwInput').focus(),50);
+}
+function cancelPw(){
+  _pendingUserId=null;
+  document.getElementById('pwForm').style.display='none';
+  document.getElementById('loginList').style.display='flex';
+}
+function confirmLogin(){
+  const pw=document.getElementById('pwInput').value;
+  if(_pendingUserId && verifyPw(_pendingUserId,pw)){
+    const uid=_pendingUserId; _pendingUserId=null;
+    document.getElementById('pwForm').style.display='none';
+    document.getElementById('loginList').style.display='flex';
+    loginAs(uid);
+  } else {
+    document.getElementById('pwError').style.display='block';
+  }
+}
+function loginAs(userId){
+  state.currentUserId = userId; persist();
+  document.getElementById('loginOverlay').classList.remove('open');
+  const u = currentUser();
+  document.getElementById('userName').textContent = u.name;
+  document.getElementById('userRole').textContent = u.roleLabel + (u.zoneId? ' · '+zoneById(u.zoneId).name : '');
+  document.getElementById('userAvatar').textContent = u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  if(u.role==='zone'){ state.entryZoneId = u.zoneId; persist(); }
+  toast(`👋 Bienvenue, ${u.name} ! Vous êtes connecté(e) en tant que ${u.roleLabel}.`,'success');
+  renderAll();
+}
+function switchUser(){
+  renderLogin();
+  document.getElementById('loginOverlay').classList.add('open');
+}
+
+/* ---------- CARTE D'ABIDJAN ---------- */
+// Positions schématiques vérifiées (est Cocody : Bonoumin, M'Pouto, Riviera, Palmeraie-Faya, Rosiers, Cité Sir/Jules Verne près d'Abatta, Abatta-Akouedo, Bingerville)
+const ZONE_POS = {
+  anyama:{x:390,y:20,w:130,h:50}, abobo:{x:350,y:85,w:120,h:52}, adjame:{x:410,y:150,w:120,h:50},
+  eglise:{x:400,y:245,w:110,h:50}, cocody:{x:510,y:200,w:110,h:52}, bonoumin:{x:580,y:100,w:140,h:50},
+  mpouto:{x:740,y:90,w:120,h:50}, riviera:{x:630,y:170,w:140,h:52}, palmeraie:{x:780,y:170,w:130,h:52},
+  rosiers:{x:640,y:235,w:120,h:48}, julesverne:{x:780,y:235,w:130,h:50}, abatta:{x:800,y:300,w:110,h:50},
+  bingerville:{x:760,y:380,w:140,h:54}, marcory:{x:460,y:310,w:140,h:52}, koumassi:{x:560,y:370,w:120,h:50},
+  portbouet:{x:470,y:440,w:130,h:54}, yopougon:{x:100,y:260,w:150,h:60}
+};
+let selectedMapZoneId = 'yopougon';
+let mapEditMode=false, _drag=null;
+function toggleMapEdit(){
+  if(!isAdmin()){ toast('⛔ Réservé à l\'administrateur.','error'); return; }
+  mapEditMode=!mapEditMode;
+  document.getElementById('mapEditBtn').textContent = mapEditMode? '✅ Terminer l\'ajustement' : '✏️ Mode ajustement des positions';
+  document.getElementById('mapResetBtn').style.display = mapEditMode? 'inline-flex':'none';
+  document.getElementById('mapEditHint').style.display = mapEditMode? 'inline':'none';
+  document.getElementById('mapBox').style.cursor = mapEditMode? 'move':'default';
+  if(!mapEditMode){ persist(); toast('📍 Positions enregistrées et partagées.','success'); }
+}
+function resetMapPositions(){ if(!isAdmin()) return; state.zonePositions={}; persist(); renderMap(); toast('↺ Positions réinitialisées.','success'); }
+function svgPoint(evt){ const svg=document.querySelector('#mapBox svg'); if(!svg) return {x:0,y:0}; const pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY; const loc=pt.matrixTransform(svg.getScreenCTM().inverse()); return {x:loc.x,y:loc.y}; }
+document.addEventListener('mousedown', e=>{
+  if(!mapEditMode) return;
+  const g = e.target && e.target.closest ? e.target.closest('.map-zone') : null;
+  if(!g) return;
+  const zid=g.dataset.zone; const base=ZONE_POS[zid]; if(!base) return;
+  const ov=(state.zonePositions && state.zonePositions[zid])||{}; const cur={...base,...ov};
+  const pt=svgPoint(e);
+  _drag={zid, startX:cur.x, startY:cur.y, offX:pt.x-cur.x, offY:pt.y-cur.y, g, nx:cur.x, ny:cur.y};
+  e.preventDefault();
+});
+document.addEventListener('mousemove', e=>{
+  if(!_drag) return;
+  const pt=svgPoint(e); const w=ZONE_POS[_drag.zid].w||120, h=ZONE_POS[_drag.zid].h||50;
+  const nx=Math.max(0, Math.min(920-w, pt.x-_drag.offX)), ny=Math.max(0, Math.min(620-h, pt.y-_drag.offY));
+  _drag.nx=nx; _drag.ny=ny;
+  _drag.g.setAttribute('transform', `translate(${nx-_drag.startX},${ny-_drag.startY})`);
+});
+document.addEventListener('mouseup', ()=>{
+  if(!_drag) return;
+  if(!state.zonePositions) state.zonePositions={};
+  state.zonePositions[_drag.zid]={x:Math.round(_drag.nx), y:Math.round(_drag.ny)};
+  _drag=null; persist(); renderMap();
+});
+function progHex(pct){ return pct>=75?'#16A34A':pct>=45?'#C9A227':pct>=20?'#EA580C':'#DC2626'; }
+function mapSVG(){
+  const year = state.selectedYear;
+  const W=920,H=620;
+  let zones='';
+  ZONES.filter(z=>(z.scope||'abidjan')==='abidjan').forEach(z=>{
+    const _base = ZONE_POS[z.id]; if(!_base) return; const _ov = (state.zonePositions && state.zonePositions[z.id]) || {}; const pos = {..._base, ..._ov};
+    const pct = globalProgress(year, z.id);
+    const fill = progHex(pct);
+    const sel = z.id===selectedMapZoneId;
+    const disciples = totalFor('disciples', year, z.id);
+    // libellé sur 2 lignes max
+    const words = z.name.split(/[- ]+/);
+    let l1=z.name, l2='';
+    if(z.name.length>16){ const mid=Math.ceil(words.length/2); l1=words.slice(0,mid).join(' '); l2=words.slice(mid).join(' '); }
+    zones += `<g class="map-zone" data-zone="${z.id}" onclick="selectMapZone('${z.id}')">
+      <title>${esc(z.name)} — ${esc(z.resp)} · Avancement ${pct.toFixed(1)}% · ${fmt(disciples)} disciples (${year})</title>
+      <rect x="${pos.x}" y="${pos.y}" width="${pos.w}" height="${pos.h}" rx="11" fill="${fill}" fill-opacity="${sel?'1':'0.88'}" stroke="${sel?'#0F2A44':z.color}" stroke-width="${sel?'4':'2.5'}"/>
+      <text x="${pos.x+pos.w/2}" y="${pos.y+ (l2? pos.h/2-4 : pos.h/2+1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${esc(l1)}</text>
+      ${l2?`<text x="${pos.x+pos.w/2}" y="${pos.y+pos.h/2+10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${esc(l2)}</text>`:''}
+      <text x="${pos.x+pos.w/2}" y="${pos.y+pos.h-7}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" fill-opacity="0.95">${pct.toFixed(0)}%</text>
+    </g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:600px">
+    <text x="880" y="26" font-size="12" fill="#0F2A44" font-weight="800">N ↑</text>
+    <path d="M0,318 Q180,282 360,302 T720,312 T920,302 L920,362 Q720,384 500,372 T180,362 L0,372 Z" fill="#7DD3FC" fill-opacity="0.55"/>
+    <text x="300" y="345" font-size="11" fill="#0369A1" font-style="italic">Lagune Ébrié</text>
+    <rect x="0" y="520" width="920" height="100" fill="#93C5FD" fill-opacity="0.5"/>
+    <text x="460" y="575" font-size="12" fill="#1E40AF" font-style="italic" text-anchor="middle">Océan Atlantique</text>
+    <text x="30" y="60" font-size="11" fill="#64748B">OUEST</text>
+    <text x="830" y="60" font-size="11" fill="#64748B">EST</text>
+    <text x="440" y="12" font-size="11" fill="#64748B" text-anchor="middle">NORD</text>
+    ${zones}
+  </svg>`;
+}
+function selectMapZone(id){ if(mapEditMode) return; selectedMapZoneId=id; renderMap(); }
+function renderMap(){
+  const year = state.selectedYear, s = state.scope||'abidjan';
+  const _tb=document.getElementById('mapToolbar'); if(_tb) _tb.style.display = (isAdmin() && s==='abidjan')? 'flex':'none';
+  document.getElementById('mapYearLabel').textContent = year;
+  const _ct=document.getElementById('carteTitle'), _cd=document.getElementById('carteDesc');
+  if(_ct) _ct.textContent = s==='abidjan' ? '🗺️ Carte interactive d\'Abidjan — les zones' : s==='interieur' ? '🌴 Intérieur — les 31 régions + Yamoussoukro' : '🇨🇮 Église de Côte d\'Ivoire — Abidjan + Intérieur';
+  if(_cd) _cd.innerHTML = s==='abidjan' ? 'Cliquez sur une zone pour voir son détail. Position schématique (nord, centre, sud, est, ouest).' : s==='interieur' ? 'Chaque carte est une région. Cliquez pour voir le détail. Créez les départements au fur et à mesure dans « Administration → ➕ Ajouter une zone / localité ».' : 'Vue nationale : carte d\'Abidjan + avancement des 32 régions de l\'Intérieur. Le cumul fait l\'Église de Côte d\'Ivoire.';
+  if(s==='abidjan'){ document.getElementById('mapBox').innerHTML = mapSVG(); }
+  else if(s==='interieur'){ document.getElementById('mapBox').innerHTML = regionGridHTML(scopedZones()); }
+  else { document.getElementById('mapBox').innerHTML = mapSVG() + '<div style="padding:10px 4px 2px"><h4 style="color:var(--navy);font-size:13px;margin:8px 0 8px">🌴 Intérieur — '+INTERIOR.length+' régions (cliquez pour le détail)</h4>'+regionGridHTML(ZONES.filter(z=>(z.scope||'abidjan')==='interieur'))+'</div>'; }
+  const z = zoneById(selectedMapZoneId) || scopedZones()[0] || ZONES[0];
+  selectedMapZoneId = z.id;
+  const pct = globalProgress(year, z.id);
+  const disciples = totalFor('disciples', year, z.id);
+  const assemblees = totalFor('assemblees', year, z.id);
+  const filled = INDICATORS.filter(i=> getVal(z.id,i.id,year)!=null).length;
+  document.getElementById('mapSelected').innerHTML = `
+    <div class="card" style="padding:14px;border-top:5px solid ${z.color}">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <span class="dot" style="background:${z.color};width:14px;height:14px"></span>
+        <b style="color:var(--navy);font-size:15px">${esc(z.name)}</b>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">👤 ${esc(z.resp)} · 📞 ${esc(z.contact)}</div>
+      <div class="zone-stat"><span>Avancement moyen</span><b>${pct.toFixed(1)}%</b></div>
+      <div class="progress" style="margin:4px 0 8px"><div style="width:${pct}%;background:${progHex(pct)}"></div></div>
+      <div class="zone-stat"><span>Disciples (${year})</span><b>${fmt(disciples)}</b></div>
+      <div class="zone-stat"><span>Assemblées (${year})</span><b>${fmt(assemblees)}</b></div>
+      <div class="zone-stat"><span>Indicateurs saisis</span><b>${filled} / ${INDICATORS.length}</b></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-navy btn-sm" onclick="openZone('${z.id}')">📋 Détail complet</button>
+        <button class="btn btn-gold btn-sm" onclick="state.entryZoneId='${z.id}';state.entryYear=${year};persist();showView('saisie')">✍️ Saisir</button>
+      </div>
+    </div>`;
+  const ranking = scopedZones().map(zz=>({z:zz, p:globalProgress(year, zz.id)})).sort((a,b)=>b.p-a.p);
+  document.getElementById('mapRanking').innerHTML = ranking.map((r,i)=>`
+    <div onclick="selectMapZone('${r.z.id}')" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;cursor:pointer;${r.z.id===selectedMapZoneId?'background:#FEF9E7;border:1.5px solid var(--gold)':'border:1.5px solid transparent'}" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='${r.z.id===selectedMapZoneId?'#FEF9E7':'transparent'}'">
+      <b style="width:20px;color:var(--muted)">${i+1}</b>
+      <span class="dot" style="background:${r.z.color}"></span>
+      <span style="flex:1;font-size:12px;font-weight:700;color:var(--navy)">${esc(r.z.name)}</span>
+      <b style="font-size:12px">${r.p.toFixed(1)}%</b>
+    </div>`).join('');
+}
+
+/* ---------- INIT ---------- */
+function initSelectors(){
+  const ys = document.getElementById('yearSelect');
+  ys.innerHTML = YEARS.map(y=>`<option value="${y}">${y}</option>`).join('');
+  ys.value = state.selectedYear;
+  document.getElementById('navBadgeYear').textContent = state.selectedYear;
+  const zf = document.getElementById('zoneFilter');
+  const scopedList = scopedZones();
+  if(state.zoneFilter!=='all' && !scopedList.some(z=>z.id===state.zoneFilter)) state.zoneFilter='all';
+  zf.innerHTML = `<option value="all">Toutes — ${scopeTitle()} (${scopedList.length})</option>` + scopedList.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
+  zf.value = state.zoneFilter;
+}
+function renderAll(){
+  document.getElementById('navBadgeYear').textContent = state.selectedYear;
+  syncScopeTabs();
+  renderDashboard(); renderEntry(); renderZones(); renderMap(); renderComparison(); renderIndicators(); renderHistorique(); renderAdmin(); renderZoneTargets();
+}
+ensurePasswords();
+(function(){ if(!state.supabase) state.supabase={}; if(!state.supabase.url) state.supabase.url=SB_DEFAULTS.url; if(!state.supabase.anonKey) state.supabase.anonKey=SB_DEFAULTS.anonKey; })();
+initSelectors();
+renderLogin();
+// Restaurer la session si déjà connecté
+(function(){
+  const u = currentUser();
+  document.getElementById('userName').textContent = u.name;
+  document.getElementById('userRole').textContent = u.roleLabel + (u.zoneId? ' · '+zoneById(u.zoneId).name : '');
+  document.getElementById('userAvatar').textContent = u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  renderAll();
+})();
+// Synchronisation en ligne : récupération initiale + rafraîchissement toutes les 20s
+syncFromServer();
+setInterval(syncFromServer, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncFromServer(); });
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67d83600cc18e35',t:'MTc5NjkxODk1OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67d83600cc18e35',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
